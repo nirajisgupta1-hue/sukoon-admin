@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sukoon Arrows Admin</title>
+<style>
+:root{--bg:#eef8f7;--card:#fff;--ink:#132a41;--line:#cfe3e0;--teal:#1d8f80;--red:#b3364b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d24;--card:#172a33;--ink:#e4f2f0;--line:#2c4650;--teal:#2aa795;--red:#d9566c}}
+body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:22px}nav{display:flex;flex-wrap:wrap;gap:6px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main,button.on{background:var(--teal);color:#fff}button.bad{color:var(--red)}
+fieldset,.card{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:10px;overflow-wrap:anywhere}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
+input[type=checkbox]{width:22px;height:22px}
+#toast{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;background:var(--ink);color:var(--bg);padding:10px;border-radius:8px}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<h1>Sukoon Arrows Admin</h1>
+<button id="login" class="main">Google se login karo</button>
+<nav id="nav"></nav><main id="box"></main><div id="toast" role="status"></div>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-';
+const {initializeApp}=await import(V+'app.js');
+const A=await import(V+'auth.js');
+const F=await import(V+'firestore.js');
+const app=initializeApp({apiKey:"AIzaSyC3ZIAGaqHRNlXV9I_wpWv9W51ndOD4Y00",authDomain:"gen-lang-client-0479807544.firebaseapp.com",projectId:"gen-lang-client-0479807544",storageBucket:"gen-lang-client-0479807544.firebasestorage.app",messagingSenderId:"524092978734",appId:"1:524092978734:web:14268c8b75914c46a911bf"});
+const auth=A.getAuth(app), db=F.getFirestore(app,'ai-studio-android-sukoonar-9f1a2802-1fa9-441f-938c-ccccc75a998a');
+const $=id=>document.getElementById(id);
+const h=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+let timer;
+const toast=m=>{$('toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',5000)};
+const run=fn=>async()=>{try{await fn()}catch(e){toast(e.code==='permission-denied'?'Firebase rules ne roka. Value ki range check karo.':e.message)}};
+const btn=(text,fn,cls='')=>h('button',{textContent:text,className:cls,onclick:run(fn)});
+const col=(...p)=>F.collection(db,...p), ref=p=>F.doc(db,...p.split('/'));
+const log=(action,extra={})=>F.addDoc(col('adminLogs'),{action,...extra,time:F.serverTimestamp()});
+
+const item=(ids)=>ids.map((id,i)=>({id,enabled:true,order:i+1}));
+const zen=(cols,rows,arrows,max,freeTarget)=>({cols,rows,arrows,len:[2,max],freeTarget});
+const D={
+app:{maintenanceMode:false,maintenanceMessage:'We are taking a quiet moment to tune things. Please check back soon.',minVersionCode:1,updateUrl:'',contentVersion:1},
+economy:{startingCoins:50,startingHints:3,startingErasers:1,maxHearts:3,keepGoingHearts:2,
+ COIN_PRICES:{keepGoing:80,hint:40,eraser:100},REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5},
+ DAILY_REWARDS:[20,30,40,50,60,80,150].map((coins,i)=>({day:i+1,coins,hints:i===6?1:0})),
+ themePrices:{mist:0,mint:120,ocean:180,sakura:220,lavender:260,night:300},arrowSkinPrices:{classic:0,ribbon:150,neon:250,candy:320},
+ achievementRewards:{first_clear:25,five_clears:40,twenty_five:80,hundred:200,perfect_five:60,zen_five:50,daily_three:75,garden_three:60,arrows_hundred:70,collector:90}},
+ads:{adsEnabled:true,bannerOn:true,interstitialOn:true,rewardedOn:true,interstitialEvery:3,interstitialMinGapSec:90,firstInterstitialLevel:3},
+features:{zen:true,daily:true,freePlay:true,garden:true,shop:true,awards:true},
+shop:{themes:item(['mist','mint','ocean','sakura','lavender','night']),arrowSkins:item(['classic','ribbon','neon','candy'])},
+levels:{difficultyTable:{
+ easy:{cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},medium:{cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
+ hard:{cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},very_hard:{cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}},
+ zenSizes:{small:zen(6,8,9,4,.48),medium:zen(8,10,17,6,.35),large:zen(10,13,27,8,.26)},
+ shapes:['heart','circle','diamond','star','leaf','tree','house','moon']},
+announcement:{id:'',title:'',message:'',active:false,startAt:null,endAt:null}};
+
+const merge=(d,v)=>v===undefined?structuredClone(d):d?.constructor===Object&&v?.constructor===Object?Object.fromEntries(Object.keys({...d,...v}).map(k=>[k,merge(d[k],v[k])])):v;
+const flat=(v,p='',o={})=>{if(v&&typeof v==='object'&&!v.toDate)Object.entries(v).forEach(([k,x])=>flat(x,p?p+'.'+k:k,o));else o[p]=v?.toDate?v.toDate().toISOString():v;return o};
+
+function field(key,v,def,path){
+ const wrap=i=>h('label',{},key,i);
+ if(key==='startAt'||key==='endAt'){
+  const t=v?.toDate?.(), i=h('input',{type:'datetime-local',value:t?new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16):''});
+  return {el:wrap(i),get:()=>i.value?F.Timestamp.fromDate(new Date(i.value)):null};
+ }
+ if(Array.isArray(v)&&v.every(x=>typeof x==='string')){
+  const i=h('input',{value:v.join(', ')});
+  return {el:wrap(i),get:()=>i.value.split(',').map(s=>s.trim()).filter(Boolean)};
+ }
+ if(v&&typeof v==='object'){
+  const kids=Object.keys(v).map(k=>[k,field(k,v[k],def?.[k]??def?.[0],path+'.'+k)]);
+  return {el:h(key?'fieldset':'div',{},...(key?[h('legend',{textContent:key})]:[]),...kids.map(c=>c[1].el)),
+   get:()=>Array.isArray(v)?kids.map(c=>c[1].get()):Object.fromEntries(kids.map(([k,c])=>[k,c.get()]))};
+ }
+ if(typeof v==='boolean'){const i=h('input',{type:'checkbox',checked:v});return {el:wrap(i),get:()=>i.checked}}
+ if(typeof v==='number'){
+  const whole=Number.isInteger(def??v), i=h('input',{type:'number',min:0,step:whole?1:.01,value:v});
+  return {el:wrap(i),get:()=>{const n=Number(i.value);if(i.value===''||!(n>=0)||(whole&&!Number.isInteger(n)))throw Error(path+': sahi number likho');return n}};
+ }
+ const i=key==='tier'?h('select',{},...['easy','medium','hard','very_hard'].map(t=>new Option(t,t))):h(/message/i.test(key)?'textarea':'input');
+ i.value=v??''; if(key==='id'&&/\.\d+\.id$/.test(path))i.disabled=true;
+ return {el:wrap(i),get:()=>i.value};
+}
+
+async function editor(path,def,box){
+ const snap=await F.getDoc(ref(path)), old=snap.data()??{}, data=merge(def,snap.data());
+ for(const k of ['themes','arrowSkins'])def[k]?.forEach(x=>{if(!data[k].some(y=>y.id===x.id))data[k].push({...x})});
+ const form=field('',data,def,path);
+ box.replaceChildren(h('p',{textContent:path+(snap.exists()?' (saved)':' (abhi bana nahi, defaults dikh rahe hain)')}),form.el,
+  btn('Save changes',async()=>{
+   const next=form.get(), a=flat(old), b=flat(next);
+   const keys=Object.keys({...a,...b}).filter(k=>a[k]!==b[k]);
+   if(!keys.length)return toast('Kuch badla nahi');
+   const text=side=>keys.map(k=>k+': '+side[k]).join('\n').slice(0,500);
+   if(!confirm('Save karein?\n'+keys.slice(0,20).map(k=>`${k}: ${a[k]} → ${b[k]}`).join('\n')))return;
+   await F.setDoc(ref(path),next); await log('update '+path,{oldValue:text(a),newValue:text(b)});
+   await editor(path,def,box); toast('Saved');
+  },'main'),' ',
+  btn('Delete (app ke default par wapas)',async()=>{
+   if(!confirm(path+' delete karein?'))return;
+   await F.deleteDoc(ref(path)); await log('delete '+path); await editor(path,def,box); toast('Deleted');
+  },'bad'));
+}
+
+const when=t=>t?.toDate().toLocaleString()??'-';
+async function playerCard(uid){
+ const card=h('div',{className:'card'});
+ const draw=async()=>{
+  const p=(await F.getDoc(ref('players/'+uid))).data();
+  if(!p)return card.replaceChildren('Player nahi mila: '+uid);
+  const gifts=(await F.getDocs(col('players',uid,'gifts'))).docs.map(d=>d.data());
+  const coins=h('input',{type:'number',placeholder:'Coins',min:1,max:100000}), msg=h('input',{placeholder:'Message',maxLength:300});
+  card.replaceChildren(h('b',{textContent:uid}),
+   h('p',{textContent:`Level ${p.level}, coins ${p.coins}, version ${p.versionCode}, last seen ${when(p.lastSeen)}${p.banned?', BANNED':''}`}),
+   btn(p.banned?'Unban':'Ban',async()=>{
+    if(!confirm((p.banned?'Unban ':'Ban ')+uid+'?'))return;
+    await F.updateDoc(ref('players/'+uid),{banned:!p.banned});
+    await log(p.banned?'unban_player':'ban_player',{targetUid:uid}); await draw();
+   },'bad'),h('p',{},coins,msg,btn('Gift bhejo',async()=>{
+    const n=Number(coins.value);
+    if(!Number.isInteger(n)||n<1||n>100000)return toast('Coins 1 se 100000 tak');
+    if(!confirm(n+' coins bhejein?'))return;
+    await F.addDoc(col('players',uid,'gifts'),{coins:n,message:msg.value||'Gift',claimed:false});
+    await log('send_gift',{targetUid:uid,newValue:String(n)}); toast('Gift bhej diya'); await draw();
+   },'main')),...gifts.map(g=>h('div',{textContent:`Gift ${g.coins}: ${g.message} (${g.claimed?'claimed':'pending'})`})));
+ };
+ await draw(); return card;
+}
+
+const pages={
+ async dashboard(box){
+  const day=new Date();day.setHours(0,0,0,0);
+  for(const [name,...w] of [['Total players'],['Aaj active',F.where('lastSeen','>=',day)],['Aaj naye',F.where('createdAt','>=',day)],['Banned',F.where('banned','==',true)]]){
+   const n=(await F.getCountFromServer(F.query(col('players'),...w))).data().count;
+   box.append(h('div',{className:'card',textContent:`${name}: ${n}`}));
+  }
+ },
+ async players(box){
+  const id=h('input',{placeholder:'Player ID'}), found=h('div'), list=h('div'); let last;
+  const more=btn('Aur dikhao',async()=>{
+   const s=await F.getDocs(F.query(col('players'),F.orderBy('lastSeen','desc'),...(last?[F.startAfter(last)]:[]),F.limit(25)));
+   last=s.docs.at(-1)??last; more.hidden=s.size<25;
+   s.forEach(d=>{const p=d.data();list.append(h('div',{className:'card'},btn(d.id,async()=>{found.replaceChildren(await playerCard(d.id));scrollTo(0,0)}),` Level ${p.level}, coins ${p.coins}${p.banned?', BANNED':''}`))});
+  });
+  box.append(id,btn('Search',async()=>{if(id.value.trim())found.replaceChildren(await playerCard(id.value.trim()))}),found,list,more);
+  await more.onclick();
+ },
+ async daily(box){
+  const date=h('input',{type:'date',value:new Date().toLocaleDateString('en-CA')}), out=h('div');
+  const load=()=>editor('daily/'+date.value,{seed:'daily-'+date.value,tier:'medium',rewardCoins:50,enabled:false},out);
+  date.onchange=run(async()=>{if(date.value)await load()});
+  box.append(date,out); await load();
+ },
+ async logs(box){
+  const s=await F.getDocs(F.query(col('adminLogs'),F.orderBy('time','desc'),F.limit(50)));
+  s.forEach(d=>{const l=d.data();box.append(h('div',{className:'card',textContent:`${when(l.time)}: ${l.action} ${l.targetUid??''} ${l.newValue??''}`}))});
+  if(s.empty)box.append('Abhi koi log nahi.');
+ },
+ async backup(box){
+  box.append(btn('Config backup download karo',async()=>{
+   const out={};
+   for(const c of ['config','daily'])(await F.getDocs(col(c))).forEach(d=>out[c+'/'+d.id]=d.data());
+   h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(out,null,2)])),download:'sukoon-backup.json'}).click();
+  },'main'));
+ }
+};
+for(const k of Object.keys(D))pages[k]=box=>editor('config/'+k,D[k],box);
+
+async function open(name){
+ [...$('nav').children].forEach(b=>b.className=b.textContent===name?'on':'');
+ const box=h('div');$('box').replaceChildren(box);await pages[name](box);
+}
+$('login').onclick=run(()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+A.onAuthStateChanged(auth,run(async()=>{
+ $('nav').replaceChildren();$('box').replaceChildren();$('login').hidden=!!auth.currentUser;
+ if(!auth.currentUser)return;
+ try{await F.getDocs(F.query(col('adminLogs'),F.limit(1)))}
+ catch(e){await A.signOut(auth);return toast(e.code==='permission-denied'?'Ye account admin nahi hai':e.message)}
+ for(const n of ['dashboard',...Object.keys(D),'daily','players','logs','backup'])$('nav').append(btn(n,()=>open(n)));
+ $('nav').append(btn('logout',()=>A.signOut(auth)));
+ await open('dashboard');
+}));
+</script>
+</body>
+</html>
