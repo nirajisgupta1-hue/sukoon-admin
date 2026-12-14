@@ -520,10 +520,27 @@ tr.clickable:hover td{background:var(--surface-hover);cursor:pointer}
 /* Players split layout */
 .split-players{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
 
+/* Visual Level Builder */
+.vb-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.vb-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--line)}
+.vb-tool-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;font-size:12.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);color:var(--muted);transition:all .12s}
+.vb-tool-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+.vb-tool-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.vb-canvas-wrap{
+  position:relative;border-radius:16px;border:1.5px solid var(--line);
+  background:var(--surface-alt);padding:12px;display:flex;align-items:center;justify-content:center;
+  min-height:360px;overflow:auto;user-select:none;-webkit-user-select:none;
+}
+.vb-canvas{display:block;border-radius:12px;cursor:crosshair;touch-action:none}
+.vb-arrow-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.vb-arrow-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--line);font-size:12px}
+.vb-arrow-row.stuck{border-color:var(--red);background:var(--red-soft)}
+.vb-dot-swatch{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
 @media (max-width:1024px){
   .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .split-players{grid-template-columns:1fr}
+  .split-players,.vb-layout{grid-template-columns:1fr}
 }
 @media (max-width:860px){
   .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%)}
@@ -684,6 +701,12 @@ const ICONS={
   logs:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
   backup:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   customLevels:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  events:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  promo:'<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+  feedback:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  play:'<polygon points="5 3 19 12 5 21 5 3"/>',
+  wand:'<path d="m15 4-1 4 4 1-4 1-1 4-1-4-4-1 4-1 1-4Z"/><path d="m5 15 6 6"/><path d="m3 21 2-2"/>',
+  rock:'<polygon points="12 2 20 7 22 15 15 22 7 21 2 14 5 5 12 2"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -704,7 +727,11 @@ const SHAPE_ICONS={
   leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
   tree:'<path d="m12 3-5 7h3l-4 6h12l-4-6h3L12 3Z"/><path d="M12 16v5"/>',
   house:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21V12h6v9"/>',
-  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  lotus:'<path d="M12 20c4-3 6-7 6-11-2 1-4 3-6 6-2-3-4-5-6-6 0 4 2 8 6 11Z"/><path d="M12 3c-2.5 3.5-3 7 0 11 3-4 2.5-7.5 0-11Z"/>',
+  butterfly:'<path d="M12 5v14"/><path d="M12 9C8 4 3 5 4 10c1 3 5 3 8 1"/><path d="M12 9c4-5 9-4 8 1-1 3-5 3-8 1"/><path d="M12 14c-4-1-7 1-6 4 1 2 4 2 6-1"/><path d="M12 14c4-1 7 1 6 4-1 2-4 2-6-1"/>',
+  crown:'<path d="m2 18 2-11 5 4 3-6 3 6 5-4 2 11H2Z"/>',
+  gem:'<polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/>'
 };
 
 const THEME_META={
@@ -763,11 +790,21 @@ const item=(ids)=>ids.map((id,i)=>({id,enabled:true,order:i+1}));
 const zen=(cols,rows,arrows,max,freeTarget)=>({cols,rows,arrows,len:[2,max],freeTarget});
 
 const D={
-  app:{maintenanceMode:false,maintenanceMessage:'We are taking a quiet moment to tune things. Please check back soon.',minVersionCode:1,updateUrl:'',contentVersion:1},
+  app:{
+    maintenanceMode:false,
+    maintenanceMessage:'We are taking a quiet moment to tune things. Please check back soon.',
+    minVersionCode:1,
+    latestVersionCode:1,
+    updateUrl:'',
+    privacyUrl:'https://nirajisgupta1-hue.github.io/sukoon-new/privacy.html',
+    supportUrl:'',
+    rateUrl:'',
+    contentVersion:1
+  },
   economy:{
     startingCoins:50,startingHints:3,startingErasers:1,maxHearts:3,keepGoingHearts:2,
     COIN_PRICES:{keepGoing:80,hint:40,eraser:100},
-    REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5},
+    REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5,bossBonus:50},
     DAILY_REWARDS:[
       {day:1,coins:20,hints:0},
       {day:2,coins:30,hints:0},
@@ -781,20 +818,46 @@ const D={
     arrowSkinPrices:{classic:0,ribbon:150,neon:250,candy:320},
     achievementRewards:{first_clear:25,five_clears:40,twenty_five:80,hundred:200,perfect_five:60,zen_five:50,daily_three:75,garden_three:60,arrows_hundred:70,collector:90}
   },
-  ads:{adsEnabled:true,bannerOn:true,interstitialOn:true,rewardedOn:true,interstitialEvery:3,interstitialMinGapSec:90,firstInterstitialLevel:3},
+  ads:{
+    adsEnabled:true,bannerOn:true,interstitialOn:true,rewardedOn:true,
+    interstitialEvery:3,interstitialMinGapSec:90,firstInterstitialLevel:3,
+    zenAdFree:true,rewardedHintOn:true,rewardedEraserOn:true,rewardedDoubleCoinsOn:true,rewardedDailyDoubleOn:true,rewardedKeepGoingOn:true
+  },
   features:{zen:true,daily:true,freePlay:true,garden:true,shop:true,awards:true},
   shop:{themes:item(['mist','mint','ocean','sakura','lavender','night']),arrowSkins:item(['classic','ribbon','neon','candy'])},
   levels:{
     difficultyTable:{
-      easy:{cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},
-      medium:{cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
-      hard:{cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},
-      very_hard:{cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}
+      easy:{minLevel:1,maxLevel:15,cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},
+      medium:{minLevel:16,maxLevel:50,cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
+      hard:{minLevel:51,maxLevel:120,cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},
+      very_hard:{minLevel:121,maxLevel:999999,cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}
     },
     zenSizes:{small:zen(6,8,9,4,.48),medium:zen(8,10,17,6,.35),large:zen(10,13,27,8,.26)},
-    shapes:['heart','circle','diamond','star','leaf','tree','house','moon']
+    shapes:['heart','circle','diamond','star','leaf','tree','house','moon','lotus','butterfly','crown','gem'],
+    shapeStartLevel:14,
+    shapeInterval:7,
+    boardsPerPlant:5,
+    onboardingPreset:'gentle',
+    milestoneUseShapes:true,
+    bossEnabled:true,
+    bossInterval:25,
+    bossCols:24,
+    bossRows:30,
+    bossArrowsMin:120,
+    bossArrowsMax:140,
+    bossStepCols:1,
+    bossStepRows:1,
+    bossStepArrows:5,
+    bossMaxCols:34,
+    bossMaxRows:40,
+    bossMaxArrows:180,
+    obstaclesStartLevel:101,
+    deepSequenceStartLevel:101,
+    largeBoardZoomHint:true,
+    adaptiveTapAssist:true
   },
-  announcement:{id:'',title:'',message:'',active:false,startAt:null,endAt:null}
+  announcement:{id:'',title:'',message:'',active:false,startAt:null,endAt:null},
+  events:{active:false,doubleCoins:false,coinMultiplier:2,label:'2x Coins Weekend!',startAt:null,endAt:null}
 };
 
 const NAV_GROUPS=[
@@ -802,22 +865,25 @@ const NAV_GROUPS=[
     {id:'dashboard',label:'Dashboard',sub:'Live metrics, system health & recent activity',icon:'dashboard'}
   ]},
   {label:'Live Config',items:[
-    {id:'app',label:'App & Maintenance',sub:'Maintenance kill-switch, min version & update URL',icon:'app'},
-    {id:'economy',label:'Economy & Rewards',sub:'Coins, prices, 7-day calendar, shop & achievements',icon:'economy'},
-    {id:'ads',label:'Ads & Pacing',sub:'Global ad toggles, cooldowns & frequency control',icon:'ads'},
+    {id:'app',label:'App & Maintenance',sub:'Maintenance, force/soft update, privacy & support URLs',icon:'app'},
+    {id:'economy',label:'Economy & Rewards',sub:'Coins, prices, boss bonus, 7-day calendar & shop prices',icon:'economy'},
+    {id:'ads',label:'Ads & Pacing',sub:'Global ad toggles, Zen ad-free & rewarded placements',icon:'ads'},
     {id:'features',label:'Feature Flags',sub:'Enable or pause game modes & hubs remotely',icon:'features'},
     {id:'shop',label:'Shop & Catalog',sub:'Visibility & display order of themes and arrow skins',icon:'shop'},
-    {id:'levels',label:'Levels & Shapes',sub:'Difficulty curves, Zen board sizes & active shapes',icon:'levels'},
+    {id:'levels',label:'Levels & Mega Boss',sub:'Tier ranges, Mega Boss scaling, 12 shapes & QoL flags',icon:'levels'},
+    {id:'events',label:'Live Events',sub:'2x Coins weekends & scheduled coin multipliers',icon:'events'},
     {id:'announcement',label:'Announcement',sub:'Scheduled in-game banner / popup notice',icon:'announcement'}
   ]},
   {label:'LiveOps & Users',items:[
     {id:'daily',label:'Daily Puzzles',sub:'Schedule seeds, difficulty tiers & rewards by date',icon:'daily'},
-    {id:'customLevels',label:'Custom Levels',sub:'Manage levels/{id} overrides (reserved in app)',icon:'customLevels'},
-    {id:'players',label:'Players & Gifts',sub:'Inspect players, edit profile, ban/unban & gifts',icon:'players'}
+    {id:'customLevels',label:'Visual Level Builder',sub:'Clickable grid editor, solver test & /levels/{id}',icon:'customLevels'},
+    {id:'promoCodes',label:'Promo Codes',sub:'Create & manage single-use redeem codes',icon:'promo'},
+    {id:'players',label:'Players & Gifts',sub:'Cloud save, temp bans, rich gifts & moderation',icon:'players'},
+    {id:'feedback',label:'Feedback Inbox',sub:'Review player bug reports & suggestions',icon:'feedback'}
   ]},
   {label:'System',items:[
     {id:'logs',label:'Audit Logs',sub:'Full history of admin edits, bans & gifts',icon:'logs'},
-    {id:'backup',label:'Backup & Export',sub:'Inspect & download config + daily JSON snapshot',icon:'backup'}
+    {id:'backup',label:'Backup & Export',sub:'Inspect & download complete Firestore JSON snapshot',icon:'backup'}
   ]}
 ];
 
@@ -1012,12 +1078,15 @@ function buildExtraFieldsBlock(data,handledKeys,path,def){
 }
 
 function buildAppEditor(data,def,path,onChange){
-  const getters={};
   const maintSw=makeSwitch(data.maintenanceMode,'Maintenance Mode','Pause game access and show maintenance notice to all players.');
   const msg=h('textarea',{className:'textarea',maxLength:500,value:data.maintenanceMessage??'',placeholder:'Message shown when maintenance mode is active (max 500 chars)'});
   const minVer=makeNumInput(data.minVersionCode,true,path+'.minVersionCode',{min:0});
+  const latestVer=makeNumInput(data.latestVersionCode??1,true,path+'.latestVersionCode',{min:0});
   const contentVer=makeNumInput(data.contentVersion,true,path+'.contentVersion',{min:0});
   const url=h('input',{className:'input',type:'url',maxLength:500,value:data.updateUrl??'',placeholder:'https://play.google.com/store/apps/details?id=...'});
+  const privUrl=h('input',{className:'input',type:'url',maxLength:500,value:data.privacyUrl??'',placeholder:'https://nirajisgupta1-hue.github.io/sukoon-new/privacy.html'});
+  const supUrl=h('input',{className:'input',type:'text',maxLength:500,value:data.supportUrl??'',placeholder:'mailto:nirajisgupta1@gmail.com or https://...'});
+  const rtUrl=h('input',{className:'input',type:'text',maxLength:500,value:data.rateUrl??'',placeholder:'market://details?id=f2p.sukoonarrow.com'});
 
   const previewTitle=h('div',{style:{fontWeight:800,fontSize:'15px',marginBottom:'6px'}});
   const previewText=h('div',{style:{fontSize:'12.5px',color:'#5E7890',lineHeight:1.45}});
@@ -1033,14 +1102,18 @@ function buildAppEditor(data,def,path,onChange){
 
   const bumpBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'+1 Bump',onclick:()=>{contentVer.el.value=Number(contentVer.el.value||1)+1;onChange()}});
   const openUrlLink=h('a',{target:'_blank',rel:'noopener noreferrer',className:'field-hint',textContent:'Open link →'});
-  const syncUrlLink=()=>{
+  const openPrivLink=h('a',{target:'_blank',rel:'noopener noreferrer',className:'field-hint',textContent:'Open policy →'});
+  const syncUrlLinks=()=>{
     const ok=/^https?:\/\//i.test(url.value.trim());
     openUrlLink.classList.toggle('hidden',!ok);
     if(ok)openUrlLink.href=url.value.trim();
+    const okP=/^https?:\/\//i.test(privUrl.value.trim());
+    openPrivLink.classList.toggle('hidden',!okP);
+    if(okP)openPrivLink.href=privUrl.value.trim();
   };
-  syncUrlLink();
+  syncUrlLinks();
 
-  const extra=buildExtraFieldsBlock(data,['maintenanceMode','maintenanceMessage','minVersionCode','updateUrl','contentVersion'],path,def);
+  const extra=buildExtraFieldsBlock(data,['maintenanceMode','maintenanceMessage','minVersionCode','latestVersionCode','updateUrl','privacyUrl','supportUrl','rateUrl','contentVersion'],path,def);
 
   const root=h('div',{className:'stack'},
     h('div',{className:'grid cols-2'},
@@ -1069,28 +1142,46 @@ function buildAppEditor(data,def,path,onChange){
     ),
     h('div',{className:'card'},
       h('div',{className:'card-header'},
-        h('div',{},h('h3',{className:'card-title',textContent:'App Versioning & Force Update'}),h('p',{className:'card-desc',textContent:'Control minimum allowed APK versionCode and remote config cache busting.'}))
+        h('div',{},h('h3',{className:'card-title',textContent:'App Versioning, Soft Update & Links'}),h('p',{className:'card-desc',textContent:'Force update (minVersionCode), optional prompt (latestVersionCode), and live Play Store / Privacy links.'}))
       ),
       h('div',{className:'grid cols-3'},
         h('div',{className:'field'},
-          h('label',{className:'field-label'},'Min Version Code',h('span',{className:'field-hint',textContent:'Forces update if lower'})),
+          h('label',{className:'field-label'},'Min Version Code',h('span',{className:'field-hint',textContent:'Hard force update'})),
           minVer.el
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Latest Version Code',h('span',{className:'field-hint',textContent:'Skip-able soft update'})),
+          latestVer.el
         ),
         h('div',{className:'field'},
           h('label',{className:'field-label'},'Content Version',bumpBtn),
           contentVer.el
-        ),
+        )
+      ),
+      h('div',{className:'grid cols-2',style:{marginTop:'12px'}},
         h('div',{className:'field'},
           h('label',{className:'field-label'},'Store Update URL',openUrlLink),
           url
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Privacy Policy URL',openPrivLink),
+          privUrl
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label',textContent:'Support URL / Email'}),
+          supUrl
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label',textContent:'Rate App URL'}),
+          rtUrl
         )
       )
     ),
     extra?.el
   );
 
-  root.addEventListener('input',()=>{syncPreview();syncUrlLink();onChange()});
-  root.addEventListener('change',()=>{syncPreview();syncUrlLink();onChange()});
+  root.addEventListener('input',()=>{syncPreview();syncUrlLinks();onChange()});
+  root.addEventListener('change',()=>{syncPreview();syncUrlLinks();onChange()});
 
   return {
     el:root,
@@ -1099,7 +1190,11 @@ function buildAppEditor(data,def,path,onChange){
         maintenanceMode:maintSw.get(),
         maintenanceMessage:msg.value,
         minVersionCode:minVer.get(),
+        latestVersionCode:latestVer.get(),
         updateUrl:url.value,
+        privacyUrl:privUrl.value,
+        supportUrl:supUrl.value,
+        rateUrl:rtUrl.value,
         contentVersion:contentVer.get()
       };
       extra?.getInto(out);
@@ -1128,7 +1223,7 @@ function buildEconomyEditor(data,def,path,onChange){
   });
 
   const rewardG={};
-  const rewardLabels={winBase:'Win Base Coins',perStar:'Per Star Bonus',dailyWin:'Daily Puzzle Win',milestoneBonus:'Milestone Bonus',zenWin:'Zen Mode Win'};
+  const rewardLabels={winBase:'Win Base Coins',perStar:'Per Star Bonus',dailyWin:'Daily Puzzle Win',milestoneBonus:'Milestone Bonus',zenWin:'Zen Mode Win',bossBonus:'Mega Boss Bonus'};
   const rewardEls=Object.keys(data.REWARDS||{}).map(k=>{
     const ni=makeNumInput(data.REWARDS[k],true,path+'.REWARDS.'+k,{min:0,max:100000});
     rewardG[k]=ni.get;
@@ -1275,7 +1370,14 @@ function buildAdsEditor(data,def,path,onChange){
   const master=makeSwitch(data.adsEnabled,'Master Ads Kill Switch','Turn OFF to completely pause all AdMob placements & fall back to coin costs.');
   const banner=makeSwitch(data.bannerOn,'Banner Ads','Persistent 60dp bottom banner slot.');
   const inter=makeSwitch(data.interstitialOn,'Interstitial Ads','Full-screen ad shown strictly between levels.');
-  const rew=makeSwitch(data.rewardedOn,'Rewarded Video Ads','Opt-in ads for Double Coins, Free Hints, Erasers & Keep Going.');
+  const rew=makeSwitch(data.rewardedOn,'Rewarded Video Ads (Master)','Master switch for all rewarded video prompts.');
+  const zenAdFree=makeSwitch(data.zenAdFree!==false,'Keep Zen Mode Ad-Free','Hide banner, interstitials & rewarded prompts inside Zen mode for pure calm.');
+
+  const rHint=makeSwitch(data.rewardedHintOn!==false,'Hint Rewarded Ad','Allow players to watch a rewarded ad for a free Hint.');
+  const rEraser=makeSwitch(data.rewardedEraserOn!==false,'Eraser Rewarded Ad','Allow players to watch a rewarded ad for a free Eraser.');
+  const rDouble=makeSwitch(data.rewardedDoubleCoinsOn!==false,'Win Double Coins Ad','Show Double Coins button on the level win popup.');
+  const rDaily=makeSwitch(data.rewardedDailyDoubleOn!==false,'Daily Gift Double Ad','Show Double Reward button on the 7-day Daily Gift modal.');
+  const rKeep=makeSwitch(data.rewardedKeepGoingOn!==false,'Keep Going (Hearts) Ad','Allow Keep Going with extra hearts after losing all hearts.');
 
   const every=makeNumInput(data.interstitialEvery,true,path+'.interstitialEvery',{min:1,max:100});
   const gap=makeNumInput(data.interstitialMinGapSec,true,path+'.interstitialMinGapSec',{min:0,max:3600});
@@ -1291,27 +1393,28 @@ function buildAdsEditor(data,def,path,onChange){
       simText.textContent='All ads are globally disabled. Players will use Coins for Hints, Erasers & Keep Going.';
     }else{
       const activeFmt=[banner.get()&&'Banner',inter.get()&&'Interstitial',rew.get()&&'Rewarded'].filter(Boolean);
-      simText.textContent=`Active formats: ${activeFmt.join(', ')||'None'}. Interstitials start at Level ${first.el.value||1}, appear every ${every.el.value||0} cleared boards, with a minimum ${gap.el.value||0}s cooldown.`;
+      simText.textContent=`Active formats: ${activeFmt.join(', ')||'None'}. Zen Ad-Free: ${zenAdFree.get()?'ON':'OFF'}. Interstitials start at Level ${first.el.value||1}, every ${every.el.value||0} boards (${gap.el.value||0}s min cooldown).`;
     }
   };
   sync();
 
-  const extra=buildExtraFieldsBlock(data,['adsEnabled','bannerOn','interstitialOn','rewardedOn','interstitialEvery','interstitialMinGapSec','firstInterstitialLevel'],path,def);
+  const extra=buildExtraFieldsBlock(data,['adsEnabled','bannerOn','interstitialOn','rewardedOn','interstitialEvery','interstitialMinGapSec','firstInterstitialLevel','zenAdFree','rewardedHintOn','rewardedEraserOn','rewardedDoubleCoinsOn','rewardedDailyDoubleOn','rewardedKeepGoingOn'],path,def);
 
   const root=h('div',{className:'stack'},
     h('div',{className:'card'},
       h('div',{className:'card-header'},
-        h('div',{},h('h3',{className:'card-title',textContent:'Global Ad Control'}),h('p',{className:'card-desc',textContent:'Master switch & live pacing summary.'})),
+        h('div',{},h('h3',{className:'card-title',textContent:'Global Ad Control'}),h('p',{className:'card-desc',textContent:'Master switch, Zen ad-free guarantee & live pacing summary.'})),
         statusPill
       ),
       h('div',{className:'stack'},
         master.el,
+        zenAdFree.el,
         h('div',{className:'banner banner-teal'},simText)
       )
     ),
     h('div',{className:'grid cols-2'},
       h('div',{className:'card'},
-        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Ad Placement Toggles'}),h('p',{className:'card-desc',textContent:'Control each AdMob format independently.'}))),
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Ad Format Toggles'}),h('p',{className:'card-desc',textContent:'Control each AdMob format independently.'}))),
         h('div',{className:'stack',style:{gap:'10px'}},banner.el,inter.el,rew.el)
       ),
       h('div',{className:'card'},
@@ -1323,6 +1426,10 @@ function buildAdsEditor(data,def,path,onChange){
         )
       )
     ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Granular Rewarded Placements'}),h('p',{className:'card-desc',textContent:'Turn individual rewarded ad buttons on or off independently.'}))),
+      h('div',{className:'grid cols-2',style:{gap:'10px'}},rHint.el,rEraser.el,rDouble.el,rDaily.el,rKeep.el)
+    ),
     extra?.el
   );
   root.addEventListener('input',()=>{sync();onChange()});
@@ -1333,7 +1440,13 @@ function buildAdsEditor(data,def,path,onChange){
     get:()=>{
       const out={
         adsEnabled:master.get(),bannerOn:banner.get(),interstitialOn:inter.get(),rewardedOn:rew.get(),
-        interstitialEvery:every.get(),interstitialMinGapSec:gap.get(),firstInterstitialLevel:first.get()
+        interstitialEvery:every.get(),interstitialMinGapSec:gap.get(),firstInterstitialLevel:first.get(),
+        zenAdFree:zenAdFree.get(),
+        rewardedHintOn:rHint.get(),
+        rewardedEraserOn:rEraser.get(),
+        rewardedDoubleCoinsOn:rDouble.get(),
+        rewardedDailyDoubleOn:rDaily.get(),
+        rewardedKeepGoingOn:rKeep.get()
       };
       extra?.getInto(out);
       return out;
@@ -1478,24 +1591,35 @@ function buildLevelsEditor(data,def,path,onChange){
   const allTiers=Array.from(new Set([...tierOrder,...Object.keys(data.difficultyTable||{})]));
   const tierCards=allTiers.filter(t=>data.difficultyTable?.[t]).map(t=>{
     const spec=data.difficultyTable[t];
-    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`,4,16);
-    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`,5,20);
-    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`,3,70);
-    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`,2,14);
+    const defT=def.difficultyTable[t]||{minLevel:1,maxLevel:999999};
+    const minLvl=makeNumInput(spec.minLevel??defT.minLevel,true,`${path}.difficultyTable.${t}.minLevel`,{min:1,max:100000});
+    const maxLvl=makeNumInput(spec.maxLevel??defT.maxLevel,true,`${path}.difficultyTable.${t}.maxLevel`,{min:1,max:1000000});
+    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`,4,40);
+    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`,5,48);
+    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`,3,200);
+    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`,2,18);
     const free=makeNumInput(spec.freeTarget,false,`${path}.difficultyTable.${t}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const pct=h('span',{className:'pill pill-teal',textContent:Math.round((spec.freeTarget||0)*100)+'% free'});
     free.el.addEventListener('input',()=>{pct.textContent=Math.round((Number(free.el.value)||0)*100)+'% free'});
-    diffG[t]=()=>({cols:cols.get(),rows:rows.get(),arrows:arrows.get(),len:len.get(),freeTarget:free.get()});
+    diffG[t]=()=>{
+      const mnL=minLvl.get(), mxL=maxLvl.get();
+      if(mnL>mxL)throw Error(`${path}.difficultyTable.${t}: minLevel (${mnL}) maxLevel (${mxL}) se bada nahi ho sakta`);
+      return {minLevel:mnL,maxLevel:mxL,cols:cols.get(),rows:rows.get(),arrows:arrows.get(),len:len.get(),freeTarget:free.get()};
+    };
     return h('div',{className:'card',style:{background:'var(--surface-alt)'}},
       h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'14px'}},
         h('span',{className:'pill '+(tierBadge[t]||'pill-muted'),textContent:t.replace('_',' ').toUpperCase()}),
         pct
       ),
+      h('div',{className:'grid cols-2',style:{gap:'10px',marginBottom:'10px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Min Level'}),minLvl.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Level'}),maxLvl.el)
+      ),
       h('div',{className:'grid cols-2',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–16)'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–20)'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–70)'}),arrows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–14)'}),len.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–40)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–48)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–200)'}),arrows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–18)'}),len.el)
       ),
       h('div',{className:'field',style:{marginTop:'10px'}},h('label',{className:'field-label',textContent:'Free Target Ratio (0.08 – 0.80)'}),free.el)
     );
@@ -1504,10 +1628,10 @@ function buildLevelsEditor(data,def,path,onChange){
   const zenG={};
   const zenCards=Object.keys(data.zenSizes||{}).map(sz=>{
     const z=data.zenSizes[sz];
-    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:4,max:16});
-    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:5,max:20});
-    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:3,max:70});
-    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`,2,14);
+    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:4,max:40});
+    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:5,max:48});
+    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:3,max:200});
+    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`,2,18);
     const free=makeNumInput(z.freeTarget,false,`${path}.zenSizes.${sz}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const summary=h('span',{className:'pill pill-muted',textContent:`${z.cols}×${z.rows} • ${z.arrows} arrows`});
     const syncSum=()=>{summary.textContent=`${cols.el.value||0}×${rows.el.value||0} • ${arrows.el.value||0} arrows`};
@@ -1519,22 +1643,76 @@ function buildLevelsEditor(data,def,path,onChange){
         summary
       ),
       h('div',{className:'grid cols-3',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–16)'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–20)'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–70)'}),arrows.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–40)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–48)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–200)'}),arrows.el)
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px',marginTop:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–14)'}),len.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–18)'}),len.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Free Target (0.08–0.80)'}),free.el)
       )
     );
   });
 
-  // Shapes interactive chips (strictly limited to firestore.rules allowed shapes)
-  const presetShapes=['heart','circle','diamond','star','leaf','tree','house','moon'];
+  // Progression, Retention, Obstacles & QoL Controls
+  const presetSel=h('select',{className:'select'},
+    new Option('Gentle (Recommended D1 Retention)','gentle'),
+    new Option('Balanced','balanced'),
+    new Option('Fast (Direct Easy Tier)','fast')
+  );
+  presetSel.value=data.onboardingPreset||'gentle';
+  const shapeStartN=makeNumInput(data.shapeStartLevel??14,true,path+'.shapeStartLevel',{min:1,max:1000});
+  const shapeIntN=makeNumInput(data.shapeInterval??7,true,path+'.shapeInterval',{min:1,max:100});
+  const boardsPlantN=makeNumInput(data.boardsPerPlant??5,true,path+'.boardsPerPlant',{min:1,max:100});
+  const obStartN=makeNumInput(data.obstaclesStartLevel??101,true,path+'.obstaclesStartLevel',{min:0,max:10000});
+  const deepStartN=makeNumInput(data.deepSequenceStartLevel??101,true,path+'.deepSequenceStartLevel',{min:0,max:10000});
+  const milestoneShapeSw=makeSwitch(data.milestoneUseShapes!==false,'Sync Milestone Levels with Shapes','Every 10th milestone level automatically uses an active shape mask.');
+  const zoomHintSw=makeSwitch(data.largeBoardZoomHint!==false,'Large-Board Zoom Pill','Show "Pinch to zoom · Drag to pan" helper on dense boards (baseCell < 28).');
+  const tapAssistSw=makeSwitch(data.adaptiveTapAssist!==false,'Adaptive Tap Assist','Slightly widen arrow tap tolerance on dense high-level grids.');
+
+  // Progressive Mega Boss Scaling
+  const bossSw=makeSwitch(data.bossEnabled!==false,'Enable Progressive Mega Boss Levels','Spawn giant challenge boards every N levels with +1 grid & +5 arrow scaling.');
+  const bossIntN=makeNumInput(data.bossInterval??25,true,path+'.bossInterval',{min:5,max:200});
+  const bossColsN=makeNumInput(data.bossCols??24,true,path+'.bossCols',{min:10,max:40});
+  const bossRowsN=makeNumInput(data.bossRows??30,true,path+'.bossRows',{min:12,max:48});
+  const bossArrMinN=makeNumInput(data.bossArrowsMin??120,true,path+'.bossArrowsMin',{min:20,max:200});
+  const bossArrMaxN=makeNumInput(data.bossArrowsMax??140,true,path+'.bossArrowsMax',{min:20,max:200});
+  const bossStepColsN=makeNumInput(data.bossStepCols??1,true,path+'.bossStepCols',{min:0,max:5});
+  const bossStepRowsN=makeNumInput(data.bossStepRows??1,true,path+'.bossStepRows',{min:0,max:5});
+  const bossStepArrN=makeNumInput(data.bossStepArrows??5,true,path+'.bossStepArrows',{min:0,max:25});
+  const bossMaxColsN=makeNumInput(data.bossMaxCols??34,true,path+'.bossMaxCols',{min:10,max:40});
+  const bossMaxRowsN=makeNumInput(data.bossMaxRows??40,true,path+'.bossMaxRows',{min:12,max:48});
+  const bossMaxArrN=makeNumInput(data.bossMaxArrows??180,true,path+'.bossMaxArrows',{min:20,max:200});
+
+  const bossPreviewRow=h('div',{className:'row',style:{gap:'8px',marginTop:'10px'}});
+  const syncBossPreview=()=>{
+    const en=bossSw.get();
+    if(!en){
+      bossPreviewRow.replaceChildren(h('span',{className:'pill pill-muted',textContent:'Mega Boss levels disabled'}));
+      return;
+    }
+    const iv=Math.max(5,Number(bossIntN.el.value)||25);
+    const bc=Number(bossColsN.el.value)||24, br=Number(bossRowsN.el.value)||30;
+    const bam=Number(bossArrMinN.el.value)||120, bax=Number(bossArrMaxN.el.value)||140;
+    const sc=Number(bossStepColsN.el.value)||0, sr=Number(bossStepRowsN.el.value)||0, sa=Number(bossStepArrN.el.value)||0;
+    const mc=Number(bossMaxColsN.el.value)||34, mr=Number(bossMaxRowsN.el.value)||40, ma=Number(bossMaxArrN.el.value)||180;
+    const chips=[0,1,2,3].map(idx=>{
+      const lvl=(idx+1)*iv;
+      const c=Math.min(mc,bc+idx*sc), r=Math.min(mr,br+idx*sr);
+      const a1=Math.min(ma,bam+idx*sa), a2=Math.min(ma,Math.max(a1,bax+idx*sa));
+      return h('span',{className:'pill pill-amber num',textContent:`L${lvl}: ${c}×${r} (${a1}–${a2} arrows)`});
+    });
+    bossPreviewRow.replaceChildren(...chips);
+  };
+  syncBossPreview();
+
+  // Shapes interactive chips (strictly limited to firestore.rules allowed 12 shapes)
+  const presetShapes=['heart','circle','diamond','star','leaf','tree','house','moon','lotus','butterfly','crown','gem'];
   let shapes=(data.shapes||[]).filter(s=>presetShapes.includes(s));
   const shapeWrap=h('div',{className:'shape-grid'});
+  const activeShapeBadge=h('span',{className:'pill pill-teal',textContent:`${shapes.length}/12 active`});
   const renderShapes=()=>{
+    activeShapeBadge.textContent=`${shapes.length}/12 active`;
     shapeWrap.replaceChildren(...presetShapes.map(s=>{
       const on=shapes.includes(s);
       return h('button',{type:'button',className:'shape-chip'+(on?' active':''),onclick:()=>{
@@ -1547,11 +1725,42 @@ function buildLevelsEditor(data,def,path,onChange){
   };
   renderShapes();
 
-  const extra=buildExtraFieldsBlock(data,['difficultyTable','zenSizes','shapes'],path,def);
+  const handled=['difficultyTable','zenSizes','shapes','shapeStartLevel','shapeInterval','boardsPerPlant','onboardingPreset','milestoneUseShapes','bossEnabled','bossInterval','bossCols','bossRows','bossArrowsMin','bossArrowsMax','bossStepCols','bossStepRows','bossStepArrows','bossMaxCols','bossMaxRows','bossMaxArrows','obstaclesStartLevel','deepSequenceStartLevel','largeBoardZoomHint','adaptiveTapAssist'];
+  const extra=buildExtraFieldsBlock(data,handled,path,def);
 
   const root=h('div',{className:'stack'},
     h('div',{className:'card'},
-      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Journey & Free Play Difficulty Curves'}),h('p',{className:'card-desc',textContent:'Grid dimensions, arrow density, length & free-arrow ratio (enforced by Firestore rules bounds).'}))),
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Onboarding, Shapes, Obstacles & QoL'}),h('p',{className:'card-desc',textContent:'Tune early-level retention curve, Garden plant interval, 100+ level mechanics & tap ergonomics.'}))),
+      h('div',{className:'grid cols-3',style:{gap:'10px',marginBottom:'12px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Onboarding Preset (L4–10)'}),presetSel),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Shape Start Level'}),shapeStartN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Shape Interval (Levels)'}),shapeIntN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Boards Per Garden Plant'}),boardsPlantN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Stone Obstacles Start (0=Off)'}),obStartN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Deep Sequence Start (0=Off)'}),deepStartN.el)
+      ),
+      h('div',{className:'grid cols-3',style:{gap:'10px'}},milestoneShapeSw.el,zoomHintSw.el,tapAssistSw.el)
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Progressive Mega Boss Levels'}),h('p',{className:'card-desc',textContent:'Giant boards every N levels (e.g. 24×30 → 25×31 → 26×32, +5 arrows each boss).'}))),
+      bossSw.el,
+      h('div',{className:'grid cols-4',style:{gap:'10px',marginTop:'12px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Boss Interval'}),bossIntN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Cols (10–40)'}),bossColsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Rows (12–48)'}),bossRowsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Step Cols (+N)'}),bossStepColsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Step Rows (+N)'}),bossStepRowsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Arrows Min'}),bossArrMinN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Arrows Max'}),bossArrMaxN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Step Arrows (+N)'}),bossStepArrN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Cap Cols'}),bossMaxColsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Cap Rows'}),bossMaxRowsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Cap Arrows'}),bossMaxArrN.el)
+      ),
+      bossPreviewRow
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Journey & Free Play Difficulty Curves'}),h('p',{className:'card-desc',textContent:'Level tier ranges (minLevel/maxLevel), grid dimensions, arrow density & free-arrow ratio.'}))),
       h('div',{className:'grid cols-2'},...tierCards)
     ),
     h('div',{className:'card'},
@@ -1560,23 +1769,133 @@ function buildLevelsEditor(data,def,path,onChange){
     ),
     h('div',{className:'card'},
       h('div',{className:'card-header'},
-        h('div',{},h('h3',{className:'card-title',textContent:'Milestone Board Shapes'}),h('p',{className:'card-desc',textContent:'Select active puzzle shapes (Firestore rules allow only these 8 built-in shapes).'})),
-        h('span',{className:'pill pill-teal',textContent:`${shapes.length}/8 active`})
+        h('div',{},h('h3',{className:'card-title',textContent:'Milestone Board Shapes'}),h('p',{className:'card-desc',textContent:'Select active puzzle shapes (12 built-in calm silhouettes allowed by Firestore rules).'})),
+        activeShapeBadge
       ),
       shapeWrap
     ),
     extra?.el
   );
-  root.addEventListener('input',onChange);
-  root.addEventListener('change',onChange);
+  root.addEventListener('input',()=>{syncBossPreview();onChange()});
+  root.addEventListener('change',()=>{syncBossPreview();onChange()});
+
+  return {
+    el:root,
+    get:()=>{
+      const bCols=bossColsN.get(), bRows=bossRowsN.get();
+      const bMin=bossArrMinN.get(), bMax=bossArrMaxN.get();
+      const bMaxC=bossMaxColsN.get(), bMaxR=bossMaxRowsN.get(), bMaxA=bossMaxArrN.get();
+      if(bMin>bMax)throw Error(`${path}: bossArrowsMin (${bMin}) bossArrowsMax (${bMax}) se bada nahi ho sakta`);
+      if(bCols>bMaxC)throw Error(`${path}: bossCols (${bCols}) bossMaxCols (${bMaxC}) se bada nahi ho sakta`);
+      if(bRows>bMaxR)throw Error(`${path}: bossRows (${bRows}) bossMaxRows (${bMaxR}) se bada nahi ho sakta`);
+      if(bMax>bMaxA)throw Error(`${path}: bossArrowsMax (${bMax}) bossMaxArrows (${bMaxA}) se bada nahi ho sakta`);
+      const out={
+        difficultyTable:Object.fromEntries(Object.keys(diffG).map(k=>[k,diffG[k]()])),
+        zenSizes:Object.fromEntries(Object.keys(zenG).map(k=>[k,zenG[k]()])),
+        shapes:[...shapes],
+        shapeStartLevel:shapeStartN.get(),
+        shapeInterval:shapeIntN.get(),
+        boardsPerPlant:boardsPlantN.get(),
+        onboardingPreset:presetSel.value,
+        milestoneUseShapes:milestoneShapeSw.get(),
+        bossEnabled:bossSw.get(),
+        bossInterval:bossIntN.get(),
+        bossCols:bCols,
+        bossRows:bRows,
+        bossArrowsMin:bMin,
+        bossArrowsMax:bMax,
+        bossStepCols:bossStepColsN.get(),
+        bossStepRows:bossStepRowsN.get(),
+        bossStepArrows:bossStepArrN.get(),
+        bossMaxCols:bMaxC,
+        bossMaxRows:bMaxR,
+        bossMaxArrows:bMaxA,
+        obstaclesStartLevel:obStartN.get(),
+        deepSequenceStartLevel:deepStartN.get(),
+        largeBoardZoomHint:zoomHintSw.get(),
+        adaptiveTapAssist:tapAssistSw.get()
+      };
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildEventsEditor(data,def,path,onChange){
+  const activeSw=makeSwitch(data.active,'Event Active','Turn ON to activate coin multiplier events inside the scheduled window.');
+  const doubleSw=makeSwitch(data.doubleCoins,'2x Double Coins Preset','Applies 2x multiplier if Coin Multiplier is set to 1.');
+  const multN=makeNumInput(data.coinMultiplier??2,false,path+'.coinMultiplier',{min:1,max:5,step:.5});
+  const labelInput=h('input',{className:'input',maxLength:120,value:data.label??'',placeholder:'e.g. 2x Coins Weekend!'});
+  const startInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.startAt)});
+  const endInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.endAt)});
+  const statusPill=h('span');
+  const prevBanner=h('div',{style:{marginTop:'8px',display:'inline-block',padding:'6px 14px',borderRadius:'99px',background:'#1F9E93',color:'#fff',fontWeight:800,fontSize:'12.5px'}});
+
+  const sync=()=>{
+    const on=activeSw.get();
+    const now=Date.now();
+    const sMs=startInput.value?new Date(startInput.value).getTime():null;
+    const eMs=endInput.value?new Date(endInput.value).getTime():null;
+    let label='INACTIVE',cls='pill-muted';
+    if(on){
+      if(sMs&&now<sMs){label='SCHEDULED';cls='pill-blue'}
+      else if(eMs&&now>eMs){label='EXPIRED';cls='pill-amber'}
+      else{label='EVENT LIVE';cls='pill-green'}
+    }
+    statusPill.className='pill '+cls;
+    statusPill.textContent=label;
+    const effMult=Math.max(1,Number(multN.el.value)>1?Number(multN.el.value):(doubleSw.get()?2:1));
+    prevBanner.textContent=labelInput.value||(effMult+'x Coins Event!');
+  };
+  sync();
+
+  const extra=buildExtraFieldsBlock(data,['active','doubleCoins','coinMultiplier','label','startAt','endAt'],path,def);
+  const root=h('div',{className:'stack'},
+    h('div',{className:'grid cols-2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'LiveOps Coin Multiplier Event'}),h('p',{className:'card-desc',textContent:'Run weekend 2x/3x coin boosts without updating the app.'})),
+          statusPill
+        ),
+        h('div',{className:'stack',style:{gap:'12px'}},
+          activeSw.el,
+          doubleSw.el,
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coin Multiplier (1–5)'}),multN.el),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Badge Label'}),labelInput)
+          ),
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label'},'Start At',h('button',{type:'button',className:'btn-ghost field-hint',textContent:'Clear',onclick:()=>{startInput.value='';sync();onChange()}})),startInput),
+            h('div',{className:'field'},h('label',{className:'field-label'},'End At',h('button',{type:'button',className:'btn-ghost field-hint',textContent:'Clear',onclick:()=>{endInput.value='';sync();onChange()}})),endInput)
+          )
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Home & Win Pill Preview'}),h('p',{className:'card-desc',textContent:'Shown on Home & Win popup when active.'}))),
+        h('div',{className:'phone-preview'},
+          h('div',{className:'phone-modal',style:{textAlign:'center'}},
+            h('div',{style:{fontWeight:800,fontSize:'16px'},textContent:'Peaceful Clear!'}),
+            prevBanner,
+            h('div',{style:{fontSize:'13px',color:'#5E7890',marginTop:'8px'},textContent:'Level coin rewards are automatically multiplied.'})
+          )
+        )
+      )
+    ),
+    extra?.el
+  );
+  root.addEventListener('input',()=>{sync();onChange()});
+  root.addEventListener('change',()=>{sync();onChange()});
 
   return {
     el:root,
     get:()=>{
       const out={
-        difficultyTable:Object.fromEntries(Object.keys(diffG).map(k=>[k,diffG[k]()])),
-        zenSizes:Object.fromEntries(Object.keys(zenG).map(k=>[k,zenG[k]()])),
-        shapes:[...shapes]
+        active:activeSw.get(),
+        doubleCoins:doubleSw.get(),
+        coinMultiplier:multN.get(),
+        label:labelInput.value,
+        startAt:startInput.value?F.Timestamp.fromDate(new Date(startInput.value)):null,
+        endAt:endInput.value?F.Timestamp.fromDate(new Date(endInput.value)):null
       };
       extra?.getInto(out);
       return out;
@@ -1741,6 +2060,7 @@ const SECTION_BUILDERS={
   'config/features':buildFeaturesEditor,
   'config/shop':buildShopEditor,
   'config/levels':buildLevelsEditor,
+  'config/events':buildEventsEditor,
   'config/announcement':buildAnnouncementEditor
 };
 
@@ -1866,7 +2186,11 @@ async function playerCard(uid,onMutate){
     }
     const gifts=(await F.getDocs(col('players',uid,'gifts'))).docs.map(d=>({id:d.id,...d.data()}));
 
-    const coinsInput=h('input',{className:'input num',type:'number',placeholder:'Coins (1 - 100000)',min:1,max:100000});
+    const coinsInput=h('input',{className:'input num',type:'number',placeholder:'Coins (0 - 100000)',min:0,max:100000,value:100});
+    const hintsInput=h('input',{className:'input num',type:'number',placeholder:'Hints (0 - 10000)',min:0,max:10000,value:0});
+    const erasersInput=h('input',{className:'input num',type:'number',placeholder:'Erasers (0 - 10000)',min:0,max:10000,value:0});
+    const giftThemeSel=h('select',{className:'select'},new Option('No Theme',''),...Object.keys(THEME_META).map(id=>new Option(THEME_META[id].name,id)));
+    const giftSkinSel=h('select',{className:'select'},new Option('No Arrow Skin',''),...Object.keys(SKIN_META).map(id=>new Option(SKIN_META[id].name,id)));
     const msgInput=h('input',{className:'input',placeholder:'Message (max 300 chars)',maxLength:300});
     const msgCount=h('span',{className:'field-hint num',textContent:'0/300'});
     msgInput.oninput=()=>{msgCount.textContent=`${msgInput.value.length}/300`};
@@ -1880,24 +2204,81 @@ async function playerCard(uid,onMutate){
       navigator.clipboard?.writeText(uid);toast('UID copied','ok');
     }},svg(ICONS.copy,13),h('span',{textContent:'Copy UID'}));
 
+    const banExpMs=toDateObj(p.banExpiresAt)?.getTime()??null;
+    const tempBanned=!p.banned&&banExpMs&&banExpMs>Date.now();
+    const isEffectivelyBanned=!!p.banned||tempBanned;
+
     const banBtn=h('button',{
-      type:'button',className:'btn btn-sm '+(p.banned?'btn-primary':'btn-danger'),
+      type:'button',className:'btn btn-sm '+(isEffectivelyBanned?'btn-primary':'btn-danger'),
       onclick:run(async()=>{
-        const {ok,details}=await confirmAction({
-          title:p.banned?'Unban Player?':'Ban Player?',
-          message:`Are you sure you want to ${p.banned?'unban':'ban'} player "${uid}"?`,
-          confirmText:p.banned?'Unban Player':'Ban Player',
-          confirmClass:p.banned?'btn-primary':'btn-danger',
-          withReason:true
+        if(isEffectivelyBanned){
+          const {ok,details}=await confirmAction({
+            title:'Unban Player?',
+            message:`Remove restriction for "${uid}"?`,
+            confirmText:'Unban Player',
+            confirmClass:'btn-primary',
+            withReason:true
+          });
+          if(!ok)return;
+          await F.updateDoc(ref('players/'+uid),{banned:false,banReason:'',banExpiresAt:null});
+          await log('unban_player',{targetUid:uid,...(details?{details}:{})});
+          toast('Player unbanned','ok');
+          await draw();
+          onMutate?.({banned:false,banReason:'',banExpiresAt:null});
+          return;
+        }
+
+        const banModeSel=h('select',{className:'select'},
+          new Option('Permanent Ban','perm'),
+          new Option('Temp Ban — 1 Hour','1h'),
+          new Option('Temp Ban — 24 Hours','24h'),
+          new Option('Temp Ban — 3 Days','72h'),
+          new Option('Temp Ban — 7 Days','168h'),
+          new Option('Custom Expiry Date/Time','custom')
+        );
+        const customDt=h('input',{className:'input hidden',type:'datetime-local'});
+        banModeSel.onchange=()=>{customDt.classList.toggle('hidden',banModeSel.value!=='custom')};
+        const reasonIn=h('input',{className:'input',maxLength:300,placeholder:'Reason shown to player on suspension screen (max 300 chars)'});
+        const auditIn=h('input',{className:'input',maxLength:1000,placeholder:'Optional admin audit note'});
+
+        openModal({
+          title:`Restrict Player (${uid.slice(0,12)}…)`,
+          confirmText:'Apply Restriction',
+          confirmClass:'btn-danger',
+          body:[
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Ban Duration'}),banModeSel),
+            customDt,
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Ban Reason (shown to player)'}),reasonIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Audit Log Note (optional)'}),auditIn)
+          ],
+          onConfirm:run(async()=>{
+            const mode=banModeSel.value;
+            let updatePayload;
+            if(mode==='perm'){
+              updatePayload={banned:true,banReason:reasonIn.value.trim().slice(0,300),banExpiresAt:null};
+            }else{
+              let expDate;
+              if(mode==='custom'){
+                if(!customDt.value)return toast('Select expiry date/time','err'),false;
+                expDate=new Date(customDt.value);
+              }else{
+                const hrs=parseInt(mode,10);
+                expDate=new Date(Date.now()+hrs*3600*1000);
+              }
+              if(isNaN(expDate.getTime())||expDate.getTime()<=Date.now()){
+                toast('Expiry future time hona chahiye','err');return false;
+              }
+              updatePayload={banned:false,banReason:reasonIn.value.trim().slice(0,300),banExpiresAt:F.Timestamp.fromDate(expDate)};
+            }
+            await F.updateDoc(ref('players/'+uid),updatePayload);
+            await log('ban_player',{targetUid:uid,newValue:mode==='perm'?'permanent':'until '+when(updatePayload.banExpiresAt),...(auditIn.value.trim()?{details:auditIn.value.trim().slice(0,1000)}:{})});
+            toast(mode==='perm'?'Player permanently banned':'Temporary ban applied','warn');
+            await draw();
+            onMutate?.(updatePayload);
+          })
         });
-        if(!ok)return;
-        await F.updateDoc(ref('players/'+uid),{banned:!p.banned});
-        await log(p.banned?'unban_player':'ban_player',{targetUid:uid,...(details?{details}:{})});
-        toast(p.banned?'Player unbanned':'Player banned','ok');
-        await draw();
-        onMutate?.({banned:!p.banned});
       })
-    },svg(ICONS.shield,14),h('span',{textContent:p.banned?'Unban Player':'Ban Player'}));
+    },svg(ICONS.shield,14),h('span',{textContent:isEffectivelyBanned?'Unban Player':'Ban / Temp Ban'}));
 
     const delPlayerBtn=h('button',{
       type:'button',className:'btn btn-sm btn-danger',title:'Delete player record',
@@ -1921,88 +2302,128 @@ async function playerCard(uid,onMutate){
 
     const editLevelInput=h('input',{className:'input num',type:'number',min:1,max:100000,value:p.level??1});
     const editCoinsInput=h('input',{className:'input num',type:'number',min:0,max:100000000,value:p.coins??0});
+    const editHintsInput=h('input',{className:'input num',type:'number',min:0,max:100000,value:p.hints??0});
+    const editErasersInput=h('input',{className:'input num',type:'number',min:0,max:100000,value:p.erasers??0});
     const saveProfileBtn=h('button',{
       type:'button',className:'btn btn-sm btn-primary',
       onclick:run(async()=>{
         const newLvl=Number(editLevelInput.value), newCoins=Number(editCoinsInput.value);
+        const newHints=Number(editHintsInput.value), newErasers=Number(editErasersInput.value);
         if(!Number.isInteger(newLvl)||newLvl<1||newLvl>100000)return toast('Level 1 se 100000 tak integer hona chahiye','err');
         if(!Number.isInteger(newCoins)||newCoins<0||newCoins>100000000)return toast('Coins 0 se 100000000 tak integer hona chahiye','err');
-        if(newLvl===p.level&&newCoins===p.coins)return toast('Kuch badla nahi');
+        if(!Number.isInteger(newHints)||newHints<0||newHints>100000)return toast('Hints 0..100000 integer hona chahiye','err');
+        if(!Number.isInteger(newErasers)||newErasers<0||newErasers>100000)return toast('Erasers 0..100000 integer hona chahiye','err');
         const {ok,details}=await confirmAction({
-          title:'Update Server Player Record?',
-          message:`Update players/${uid} from (Level ${p.level}, Coins ${p.coins}) to (Level ${newLvl}, Coins ${newCoins})?`,
+          title:'Update Server Cloud Record?',
+          message:`Update players/${uid} to Level ${newLvl}, Coins ${newCoins}, Hints ${newHints}, Erasers ${newErasers}?`,
           confirmText:'Update Record',
           withReason:true
         });
         if(!ok)return;
-        await F.updateDoc(ref('players/'+uid),{level:newLvl,coins:newCoins});
-        await log('update_player',{targetUid:uid,oldValue:`level:${p.level}, coins:${p.coins}`,newValue:`level:${newLvl}, coins:${newCoins}`,...(details?{details}:{})});
-        toast('Player server profile updated','ok');
+        await F.updateDoc(ref('players/'+uid),{
+          level:newLvl,
+          highestLevel:Math.max(Number(p.highestLevel)||1,newLvl),
+          coins:newCoins,
+          hints:newHints,
+          erasers:newErasers,
+          updatedAtMillis:Date.now()
+        });
+        await log('update_player',{targetUid:uid,oldValue:`L${p.level}/C${p.coins}/H${p.hints??0}/E${p.erasers??0}`,newValue:`L${newLvl}/C${newCoins}/H${newHints}/E${newErasers}`,...(details?{details}:{})});
+        toast('Player cloud record updated','ok');
         await draw();
         onMutate?.({level:newLvl,coins:newCoins});
       })
-    },svg(ICONS.check,14),h('span',{textContent:'Update Profile'}));
+    },svg(ICONS.check,14),h('span',{textContent:'Update Record'}));
 
     const sendGiftBtn=h('button',{
       type:'button',className:'btn btn-primary',
       onclick:run(async()=>{
-        const n=Number(coinsInput.value);
-        if(!Number.isInteger(n)||n<1||n>100000)return toast('Coins 1 se 100000 tak integer hona chahiye','err');
-        const message=msgInput.value||'Gift';
+        const c=Number(coinsInput.value||0), hi=Number(hintsInput.value||0), er=Number(erasersInput.value||0);
+        const th=giftThemeSel.value, sk=giftSkinSel.value;
+        if(!Number.isInteger(c)||c<0||c>100000)return toast('Coins 0..100000 integer hona chahiye','err');
+        if(!Number.isInteger(hi)||hi<0||hi>10000)return toast('Hints 0..10000 integer hona chahiye','err');
+        if(!Number.isInteger(er)||er<0||er>10000)return toast('Erasers 0..10000 integer hona chahiye','err');
+        if(c===0&&hi===0&&er===0&&!th&&!sk)return toast('Kam se kam 1 reward select karein','err');
+        const message=msgInput.value||'Special Gift!';
+        const summary=[c>0&&`${c} coins`,hi>0&&`${hi} hints`,er>0&&`${er} erasers`,th&&`Theme: ${th}`,sk&&`Skin: ${sk}`].filter(Boolean).join(', ');
         const {ok,details}=await confirmAction({
-          title:'Confirm Gift Dispatch',
-          message:`Send ${n} coins to "${uid}" with message "${message}"?`,
-          confirmText:`Send ${n} Coins`,
+          title:'Confirm Rich Gift Dispatch',
+          message:`Send (${summary}) to "${uid}" with message "${message}"?`,
+          confirmText:'Send Gift',
           withReason:true
         });
         if(!ok)return;
-        await F.addDoc(col('players',uid,'gifts'),{coins:n,message,claimed:false});
-        await log('send_gift',{targetUid:uid,newValue:String(n),...(details?{details}:{})});
-        toast(`${n} coins gift bhej diya!`,'ok');
+        const giftPayload={coins:c,message,claimed:false};
+        if(hi>0)giftPayload.hints=hi;
+        if(er>0)giftPayload.erasers=er;
+        if(th)giftPayload.themeId=th;
+        if(sk)giftPayload.skinId=sk;
+        await F.addDoc(col('players',uid,'gifts'),giftPayload);
+        await log('send_gift',{targetUid:uid,newValue:summary.slice(0,500),...(details?{details}:{})});
+        toast(`Gift bhej diya (${summary})!`,'ok');
         await draw();
       })
-    },svg(ICONS.gift,15),h('span',{textContent:'Send Gift'}));
+    },svg(ICONS.gift,15),h('span',{textContent:'Send Rich Gift'}));
 
-    const knownKeys=new Set(['level','coins','versionCode','lastSeen','createdAt','banned']);
+    const knownKeys=new Set(['level','coins','hints','erasers','highestLevel','themeId','skinId','unlockedThemes','unlockedSkins','daily','dailyReward','garden','stats','achievementsClaimed','levelStars','updatedAtMillis','versionCode','lastSeen','createdAt','banned','banReason','banExpiresAt']);
     const extraPairs=Object.entries(p).filter(([k])=>!knownKeys.has(k));
 
     card.replaceChildren(
       h('div',{className:'card-header'},
         h('div',{style:{minWidth:0}},
           h('div',{className:'row',style:{gap:'8px',marginBottom:'4px'}},
-            h('span',{className:'pill '+(p.banned?'pill-red':'pill-green'),textContent:p.banned?'BANNED':'ACTIVE'}),
+            h('span',{className:'pill '+(p.banned?'pill-red':(tempBanned?'pill-amber':'pill-green')),textContent:p.banned?'PERMA BANNED':(tempBanned?'TEMP BANNED':'ACTIVE')}),
             h('span',{className:'pill pill-muted',textContent:`v${p.versionCode??'?'}`})
           ),
-          h('div',{className:'mono',style:{fontWeight:700,wordBreak:'break-all'},textContent:uid})
+          h('div',{className:'mono',style:{fontWeight:700,wordBreak:'break-all'},textContent:uid}),
+          (isEffectivelyBanned&&(p.banReason||tempBanned))?h('div',{className:'field-hint',style:{color:'var(--red)',marginTop:'4px'},textContent:`${p.banReason?('Reason: '+p.banReason+' '):''}${tempBanned?('• Until '+when(p.banExpiresAt)):''}`}):null
         ),
         h('div',{className:'row',style:{gap:'6px'}},copyBtn,banBtn,delPlayerBtn)
       ),
-      h('div',{className:'grid cols-2',style:{gap:'10px',marginBottom:'16px'}},
-        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Journey Level'}),h('b',{className:'num',style:{fontSize:'20px'},textContent:String(p.level??'-')})),
-        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Coins Balance'}),h('b',{className:'num',style:{fontSize:'20px',color:'var(--gold)'},textContent:String(p.coins??0)})),
-        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Last Seen'}),h('div',{style:{fontSize:'12.5px',fontWeight:700},textContent:when(p.lastSeen)})),
-        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Joined'}),h('div',{style:{fontSize:'12.5px',fontWeight:700},textContent:when(p.createdAt)}))
+      h('div',{className:'grid cols-4',style:{gap:'10px',marginBottom:'16px'}},
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Journey Level'}),h('b',{className:'num',style:{fontSize:'18px'},textContent:String(p.level??'-')})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Coins'}),h('b',{className:'num',style:{fontSize:'18px',color:'var(--gold)'},textContent:String(p.coins??0)})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Hints / Erasers'}),h('b',{className:'num',style:{fontSize:'18px'},textContent:`${p.hints??0} / ${p.erasers??0}`})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Last Seen'}),h('div',{style:{fontSize:'12px',fontWeight:700},textContent:ago(p.lastSeen)}))
       ),
+      (p.unlockedThemes||p.unlockedSkins||p.daily||p.garden)?h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)',marginBottom:'16px'}},
+        h('div',{className:'field-hint',style:{marginBottom:'6px'},textContent:'Cloud Save Snapshot'}),
+        h('div',{className:'grid cols-2',style:{gap:'6px',fontSize:'12px'}},
+          h('div',{},'Themes: ',h('b',{textContent:(p.unlockedThemes||['mist']).join(', ')})),
+          h('div',{},'Skins: ',h('b',{textContent:(p.unlockedSkins||['classic']).join(', ')})),
+          h('div',{},'Daily Streak: ',h('b',{textContent:`${p.daily?.streak??0} (Best ${p.daily?.bestStreak??0})`})),
+          h('div',{},'Garden Plants: ',h('b',{textContent:String(p.garden?.plants?.length??0)}))
+        )
+      ):null,
       extraPairs.length?h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)',marginBottom:'16px'}},
         h('div',{className:'field-hint',style:{marginBottom:'8px'},textContent:'Other Profile Fields'}),
         h('div',{className:'grid cols-2',style:{gap:'6px'}},...extraPairs.map(([k,v])=>h('div',{style:{fontSize:'12px'}},h('span',{className:'muted',textContent:k+': '}),h('b',{className:'mono',textContent:v?.toDate?when(v):JSON.stringify(v)}))))
       ):null,
       h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'14px',marginBottom:'16px'}},
         h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'8px'}},
-          h('h4',{style:{margin:0,fontSize:'14px',fontWeight:800},textContent:'Edit Server Record'}),
+          h('h4',{style:{margin:0,fontSize:'14px',fontWeight:800},textContent:'Edit / Restore Cloud Save'}),
           saveProfileBtn
         ),
-        h('div',{className:'field-hint',style:{marginBottom:'10px'},textContent:'Note: App local save ko overwrite nahi karta; player ko spendable coins dene ke liye neeche Send Coin Gift use karein.'}),
-        h('div',{className:'grid cols-2',style:{gap:'10px'}},
-          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Level (1..100000)'}),editLevelInput),
-          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins (0..100M)'}),editCoinsInput)
+        h('div',{className:'grid cols-4',style:{gap:'10px'}},
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Level'}),editLevelInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins'}),editCoinsInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Hints'}),editHintsInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Erasers'}),editErasersInput)
         )
       ),
       h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'16px',marginBottom:'16px'}},
-        h('h4',{style:{margin:'0 0 10px',fontSize:'14px',fontWeight:800},textContent:'Send Coin Gift'}),
+        h('h4',{style:{margin:'0 0 10px',fontSize:'14px',fontWeight:800},textContent:'Send Rich Gift (Coins / Hints / Erasers / Cosmetics)'}),
         h('div',{className:'stack',style:{gap:'10px'}},
           h('div',{className:'row',style:{gap:'6px'}},...quickCoins),
-          coinsInput,
+          h('div',{className:'grid cols-3',style:{gap:'8px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins'}),coinsInput),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Hints'}),hintsInput),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Erasers'}),erasersInput)
+          ),
+          h('div',{className:'grid cols-2',style:{gap:'8px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Unlock Theme'}),giftThemeSel),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Unlock Skin'}),giftSkinSel)
+          ),
           h('div',{className:'field'},h('label',{className:'field-label'},'Gift Message',msgCount),msgInput),
           sendGiftBtn
         )
@@ -2012,20 +2433,23 @@ async function playerCard(uid,onMutate){
           h('h4',{style:{margin:0,fontSize:'14px',fontWeight:800},textContent:`Gift History (${gifts.length})`})
         ),
         gifts.length
-          ?h('div',{className:'stack',style:{gap:'8px'}},...gifts.map(g=>h('div',{className:'row',style:{justifyContent:'space-between',padding:'9px 12px',borderRadius:'10px',background:'var(--surface-alt)',border:'1px solid var(--line)'}},
-              h('div',{},h('b',{className:'num',textContent:`+${g.coins} coins`}),h('div',{className:'field-hint',textContent:g.message||'Gift'})),
-              h('div',{className:'row',style:{gap:'6px'}},
-                h('span',{className:'pill '+(g.claimed?'pill-green':'pill-amber'),textContent:g.claimed?'Claimed':'Pending'}),
-                h('button',{type:'button',className:'btn btn-sm btn-icon btn-danger',title:'Delete gift',onclick:run(async()=>{
-                  const {ok,details}=await confirmAction({title:'Delete Gift?',message:`Delete +${g.coins} coins gift ("${g.message||'Gift'}") from ${uid}?`,confirmText:'Delete Gift',confirmClass:'btn-danger',withReason:true});
-                  if(!ok)return;
-                  await F.deleteDoc(ref(`players/${uid}/gifts/${g.id}`));
-                  await log('delete_gift',{targetUid:uid,oldValue:String(g.coins),...(details?{details}:{})});
-                  toast('Gift deleted','warn');
-                  await draw();
-                })},svg(ICONS.trash,13))
-              )
-            )))
+          ?h('div',{className:'stack',style:{gap:'8px'}},...gifts.map(g=>{
+              const gDesc=[g.coins>0&&`+${g.coins}c`,g.hints>0&&`+${g.hints}H`,g.erasers>0&&`+${g.erasers}E`,g.themeId&&g.themeId,g.skinId&&g.skinId].filter(Boolean).join(' · ');
+              return h('div',{className:'row',style:{justifyContent:'space-between',padding:'9px 12px',borderRadius:'10px',background:'var(--surface-alt)',border:'1px solid var(--line)'}},
+                h('div',{},h('b',{className:'num',textContent:gDesc||'+0 coins'}),h('div',{className:'field-hint',textContent:g.message||'Gift'})),
+                h('div',{className:'row',style:{gap:'6px'}},
+                  h('span',{className:'pill '+(g.claimed?'pill-green':'pill-amber'),textContent:g.claimed?'Claimed':'Pending'}),
+                  h('button',{type:'button',className:'btn btn-sm btn-icon btn-danger',title:'Delete gift',onclick:run(async()=>{
+                    const {ok,details}=await confirmAction({title:'Delete Gift?',message:`Delete gift (${gDesc}) from ${uid}?`,confirmText:'Delete Gift',confirmClass:'btn-danger',withReason:true});
+                    if(!ok)return;
+                    await F.deleteDoc(ref(`players/${uid}/gifts/${g.id}`));
+                    await log('delete_gift',{targetUid:uid,oldValue:gDesc.slice(0,500),...(details?{details}:{})});
+                    toast('Gift deleted','warn');
+                    await draw();
+                  })},svg(ICONS.trash,13))
+                )
+              );
+            }))
           :h('div',{className:'field-hint',textContent:'No gifts sent to this player yet.'})
       )
     );
@@ -2037,27 +2461,44 @@ async function playerCard(uid,onMutate){
 // Refresh sidebar live status dots & topbar live pill
 async function refreshEnvSummary(){
   try{
-    const [appSnap,adsSnap,featSnap,annSnap,dailySnap]=await Promise.all([
+    const [appSnap,adsSnap,featSnap,annSnap,econSnap,lvlSnap,evSnap,dailySnap,fbCountSnap]=await Promise.all([
       F.getDoc(ref('config/app')),
       F.getDoc(ref('config/ads')),
       F.getDoc(ref('config/features')),
       F.getDoc(ref('config/announcement')),
-      F.getDoc(ref('daily/'+todayISO()))
+      F.getDoc(ref('config/economy')),
+      F.getDoc(ref('config/levels')),
+      F.getDoc(ref('config/events')),
+      F.getDoc(ref('daily/'+todayISO())),
+      F.getCountFromServer(F.query(col('feedback'),F.where('status','==','open'))).catch(()=>null)
     ]);
     const appD=merge(D.app,appSnap.data());
     const adsD=merge(D.ads,adsSnap.data());
     const featD=merge(D.features,featSnap.data());
     const annD=merge(D.announcement,annSnap.data());
+    const econD=merge(D.economy,econSnap.data());
+    const lvlD=merge(D.levels,lvlSnap.data());
+    const evD=merge(D.events||{},evSnap.data());
     const fCount=Object.values(featD).filter(Boolean).length;
+    const evActive=!!(evD.active??evD.enabled);
+    const evMult=Number(evD.coinMultiplier??evD.multiplier??1);
+    const evLabel=evActive?`${evD.label||evD.title||'Live Event'} (${evMult}x)`:'Inactive';
 
     envStatus={
       maintenance:!!appD.maintenanceMode,
       minVer:appD.minVersionCode,
+      latestVer:appD.latestVersionCode??appD.minVersionCode,
       contentVer:appD.contentVersion,
       adsOn:!!adsD.adsEnabled,
       featuresOn:fCount,
       featuresTotal:Object.keys(featD).length,
       announcementActive:!!annD.active,
+      eventActive:evActive,
+      eventLabel,
+      bossEnabled:!!lvlD.bossEnabled,
+      bossInterval:lvlD.bossInterval??25,
+      bossBonus:econD.REWARDS?.bossBonus??50,
+      openFeedback:fbCountSnap?fbCountSnap.data().count:0,
       todayDaily:dailySnap.exists()?dailySnap.data():null
     };
 
@@ -2078,6 +2519,8 @@ function updateNavDots(){
     app:envStatus.maintenance?'off':'live',
     ads:envStatus.adsOn?'live':'warn',
     announcement:envStatus.announcementActive?'live':null,
+    events:envStatus.eventActive?'live':null,
+    feedback:envStatus.openFeedback>0?'warn':null,
     daily:envStatus.todayDaily?.enabled?'live':'warn'
   };
   document.querySelectorAll('.nav-item').forEach(btn=>{
@@ -2129,20 +2572,25 @@ const pages={
 
     const healthRows=[
       {label:'App Status',pill:envStatus.maintenance?['Maintenance ON','pill-red']:['Online & Healthy','pill-green'],page:'app'},
-      {label:'Min / Content Version',pill:[`v${envStatus.minVer??1} / c${envStatus.contentVer??1}`,'pill-teal'],page:'app'},
+      {label:'Min / Latest / Content',pill:[`v${envStatus.minVer??1} / v${envStatus.latestVer??envStatus.minVer??1} / c${envStatus.contentVer??1}`,'pill-teal'],page:'app'},
       {label:'AdMob Monetization',pill:envStatus.adsOn?['Ads Active','pill-green']:['Ads Paused','pill-amber'],page:'ads'},
+      {label:'Live Events',pill:envStatus.eventActive?[envStatus.eventLabel,'pill-green']:['Inactive','pill-muted'],page:'events'},
+      {label:'Mega Boss Levels',pill:envStatus.bossEnabled?[`Every ${envStatus.bossInterval} lvl · ${envStatus.bossBonus}c`,'pill-teal']:['Disabled','pill-muted'],page:'levels'},
+      {label:'Feedback Inbox',pill:envStatus.openFeedback>0?[`${envStatus.openFeedback} Open`,'pill-amber']:['All Clear','pill-green'],page:'feedback'},
       {label:'Feature Modules',pill:[`${envStatus.featuresOn}/${envStatus.featuresTotal||6} Enabled`,'pill-blue'],page:'features'},
       {label:'Announcement',pill:envStatus.announcementActive?['Published','pill-green']:['Inactive','pill-muted'],page:'announcement'},
       {label:`Today Daily (${todayISO()})`,pill:envStatus.todayDaily?.enabled?[`${envStatus.todayDaily.tier} • ${envStatus.todayDaily.rewardCoins}c`,'pill-green']:['Using App Default','pill-amber'],page:'daily'}
     ];
 
     const quickActions=[
-      ['app','Toggle Maintenance','Pause or restore player access'],
+      ['customLevels','Visual Level Builder','Draw grids, verify solvable & auto-bump cVer'],
+      ['events','Configure Live Events','Set coin multiplier & active event window'],
+      ['promoCodes','Manage Promo Codes','Create coin, hint, eraser & skin codes'],
+      ['feedback','Feedback Inbox','Review open bug reports & suggestions'],
       ['daily',"Schedule Today's Daily",'Set custom seed & coin reward'],
-      ['announcement','Post Announcement','Broadcast popup notice to players'],
-      ['players','Find Player & Gift','Lookup UID, ban or send coin gift'],
-      ['economy','Tune Coin Economy','Adjust prices, rewards & 7-day calendar'],
-      ['backup','Download JSON Backup','Export all config & daily documents']
+      ['players','Find Player & Gift','Lookup UID, temp ban or send rich gifts'],
+      ['economy','Tune Coin Economy','Adjust prices, boss bonus & 7-day rewards'],
+      ['backup','Download JSON Backup','Export configs, daily, levels, promo & feedback']
     ];
 
     box.replaceChildren(
@@ -2360,57 +2808,724 @@ const pages={
   },
 
   async customLevels(box){
+    const VB_SHAPES=['heart','circle','diamond','star','leaf','tree','house','moon','lotus','butterfly','crown','gem'];
+    const VB_PALETTE=['#2F5D8C','#1F9E93','#7A5BA6','#C9557E','#3F8F5B','#B9791E'];
+    const DIR_VECS=[{k:'up',dx:0,dy:-1,sym:'↑'},{k:'right',dx:1,dy:0,sym:'→'},{k:'down',dx:0,dy:1,sym:'↓'},{k:'left',dx:-1,dy:0,sym:'←'}];
+    const dirSym=(dx,dy)=>dx===1?'→':dx===-1?'←':dy===1?'↓':'↑';
+    const nextDir=(dx,dy)=>{
+      const i=DIR_VECS.findIndex(d=>d.dx===dx&&d.dy===dy);
+      const n=DIR_VECS[(i+1)%DIR_VECS.length];
+      return{dx:n.dx,dy:n.dy};
+    };
+
+    function vbCreateShapeMask(shape,cols,rows){
+      const mask=[];
+      for(let r=0;r<rows;r++){
+        mask[r]=[];
+        for(let c=0;c<cols;c++){
+          if(!shape){mask[r][c]=true;continue}
+          const nx=cols>1?((c/(cols-1))*2-1):0;
+          const ny=rows>1?((r/(rows-1))*2-1):0;
+          let inside=true;
+          if(shape==='circle'){inside=(nx*nx+ny*ny)<=0.94}
+          else if(shape==='diamond'){inside=(Math.abs(nx)+Math.abs(ny))<=1.08}
+          else if(shape==='heart'){const x=nx*1.15,y=-ny*1.15+0.12;inside=(Math.pow(x*x+y*y-0.72,3)-x*x*y*y*y)<=0.08}
+          else if(shape==='star'){const ang=Math.atan2(ny,nx)+Math.PI/2,rad=Math.hypot(nx,ny);inside=rad<=(0.56+0.38*Math.cos(5*ang))}
+          else if(shape==='leaf'){const u=(nx+ny)*0.72,v=(nx-ny)*0.72;inside=(u*u/0.95+v*v/0.36)<=1.0}
+          else if(shape==='tree'){
+            const trunk=Math.abs(nx)<=0.22&&ny>=0.42;
+            const c1=ny<0.48&&ny>=-0.05&&Math.abs(nx)<=(0.85-(0.48-ny)*0.75);
+            const c2=ny<0.05&&Math.abs(nx)<=(0.62-(0.05-ny)*0.65);
+            inside=trunk||c1||c2;
+          }else if(shape==='house'){
+            const roof=ny<=-0.15&&Math.abs(nx)<=(0.95*(ny+1.05)/0.9);
+            const wall=ny>-0.15&&Math.abs(nx)<=0.78&&ny<=0.95;
+            inside=roof||wall;
+          }else if(shape==='moon'){
+            const outer=(nx*nx+ny*ny)<=0.95;
+            const cutout=((nx-0.36)*(nx-0.36)+(ny+0.06)*(ny+0.06))<=0.48;
+            inside=outer&&!cutout;
+          }else if(shape==='lotus'){
+            const p0=(nx*nx/0.14+Math.pow(ny+0.12,2)/0.62)<=1.0;
+            const p1=(Math.pow(nx+0.42,2)/0.20+Math.pow(ny-0.05,2)/0.44)<=1.0;
+            const p2=(Math.pow(nx-0.42,2)/0.20+Math.pow(ny-0.05,2)/0.44)<=1.0;
+            const bowl=ny>=0.25&&ny<=0.88&&Math.abs(nx)<=(0.85-(ny-0.25)*0.55);
+            inside=p0||p1||p2||bowl;
+          }else if(shape==='butterfly'){
+            const body=Math.abs(nx)<=0.13&&Math.abs(ny)<=0.68;
+            const up=(Math.pow(Math.abs(nx)-0.46,2)/0.24+Math.pow(ny+0.26,2)/0.28)<=1.0;
+            const lo=(Math.pow(Math.abs(nx)-0.38,2)/0.18+Math.pow(ny-0.36,2)/0.22)<=1.0;
+            inside=body||up||lo;
+          }else if(shape==='crown'){
+            const base=ny>=0.14&&ny<=0.82&&Math.abs(nx)<=0.86;
+            const mid=ny>=-0.82&&ny<0.16&&Math.abs(nx)<=(0.34*(ny+0.85));
+            const side=ny>=-0.62&&ny<0.16&&(Math.abs(nx+0.60)<=(0.32*(ny+0.65))||Math.abs(nx-0.60)<=(0.32*(ny+0.65)));
+            inside=base||mid||side;
+          }else if(shape==='gem'){
+            inside=Math.abs(nx)<=0.88&&Math.abs(ny)<=0.88&&(Math.abs(nx)+Math.abs(ny))<=1.38;
+          }
+          mask[r][c]=inside;
+        }
+      }
+      return mask;
+    }
+
+    function vbSolveGreedy(arrows,cols,rows,obstacles){
+      const grid=Array.from({length:rows},()=>new Int16Array(cols).fill(-1));
+      for(const ob of (obstacles||[])){
+        const c=Math.round(Number(ob?.c)),r=Math.round(Number(ob?.r));
+        if(c>=0&&c<cols&&r>=0&&r<rows)grid[r][c]=-2;
+      }
+      const remaining=new Set();
+      for(let i=0;i<arrows.length;i++){
+        remaining.add(i);
+        const cells=arrows[i]?.cells||[];
+        if(cells.length<2)return{solvable:false,clearOrder:{},deadlockedIds:[i],error:`Arrow #${i} needs >= 2 cells`};
+        for(const pt of cells){
+          if(pt.r<0||pt.r>=rows||pt.c<0||pt.c>=cols)return{solvable:false,clearOrder:{},deadlockedIds:[i],error:`Arrow #${i} out of bounds`};
+          if(grid[pt.r][pt.c]!==-1)return{solvable:false,clearOrder:{},deadlockedIds:[i],error:`Cell conflict at (${pt.c},${pt.r})`};
+          grid[pt.r][pt.c]=i;
+        }
+      }
+      const clearOrder={};
+      let step=1,progress=true;
+      while(remaining.size>0&&progress){
+        progress=false;
+        for(const idx of Array.from(remaining)){
+          const a=arrows[idx];
+          if(a.lockedBy!==undefined&&a.lockedBy!==null&&remaining.has(Number(a.lockedBy)))continue;
+          const head=a.cells[0];
+          let nc=head.c+a.dx,nr=head.r+a.dy,clear=true;
+          while(nc>=0&&nc<cols&&nr>=0&&nr<rows){
+            if(grid[nr][nc]!==-1){clear=false;break}
+            nc+=a.dx;nr+=a.dy;
+          }
+          if(clear){
+            remaining.delete(idx);
+            clearOrder[idx]=step++;
+            for(const pt of a.cells)grid[pt.r][pt.c]=-1;
+            progress=true;
+          }
+        }
+      }
+      return{solvable:remaining.size===0,clearOrder,deadlockedIds:Array.from(remaining)};
+    }
+
+    function vbAutoGenerate(cols,rows,mask,obstacles,targetArrows){
+      const dirs=[{dx:1,dy:0},{dx:-1,dy:0},{dx:0,dy:1},{dx:0,dy:-1}];
+      let best=null;
+      for(let attempt=0;attempt<12;attempt++){
+        const grid=Array.from({length:rows},()=>new Int16Array(cols).fill(-1));
+        const laneW=Array.from({length:rows},()=>new Int16Array(cols));
+        for(const ob of obstacles){if(ob.r>=0&&ob.r<rows&&ob.c>=0&&ob.c<cols)grid[ob.r][ob.c]=-2}
+        const arrows=[];
+        for(let step=0;step<targetArrows*2&&arrows.length<targetArrows;step++){
+          const cands=[];
+          for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+              if(!mask[r][c]||grid[r][c]!==-1)continue;
+              for(const d of dirs){
+                const bc=c-d.dx,br=r-d.dy;
+                if(bc<0||bc>=cols||br<0||br>=rows||!mask[br][bc]||grid[br][bc]!==-1)continue;
+                let lc=c+d.dx,lr=r+d.dy,ok=true;
+                while(lc>=0&&lc<cols&&lr>=0&&lr<rows){
+                  if(grid[lr][lc]!==-1){ok=false;break}
+                  lc+=d.dx;lr+=d.dy;
+                }
+                if(ok)cands.push({c,r,d,score:laneW[r][c]+laneW[br][bc]});
+              }
+            }
+          }
+          if(!cands.length)break;
+          cands.sort((a,b)=>b.score-a.score);
+          const pool=Math.max(1,Math.ceil(cands.length*0.45));
+          const ch=cands[Math.floor(Math.random()*pool)];
+          const exitSet=new Set();
+          let lc=ch.c+ch.d.dx,lr=ch.r+ch.d.dy;
+          while(lc>=0&&lc<cols&&lr>=0&&lr<rows){exitSet.add(lr*cols+lc);lc+=ch.d.dx;lr+=ch.d.dy}
+          const tLen=2+Math.floor(Math.random()*3);
+          const cells=[{c:ch.c,r:ch.r},{c:ch.c-ch.d.dx,r:ch.r-ch.d.dy}];
+          const used=new Set([ch.r*cols+ch.c,(ch.r-ch.d.dy)*cols+(ch.c-ch.d.dx)]);
+          while(cells.length<tLen){
+            const tail=cells[cells.length-1],nbs=[];
+            for(const d of dirs){
+              const nc=tail.c+d.dx,nr=tail.r+d.dy;
+              if(nc<0||nc>=cols||nr<0||nr>=rows||!mask[nr][nc]||grid[nr][nc]!==-1)continue;
+              const k=nr*cols+nc;
+              if(!used.has(k)&&!exitSet.has(k))nbs.push({c:nc,r:nr,w:laneW[nr][nc]});
+            }
+            if(!nbs.length)break;
+            nbs.sort((a,b)=>b.w-a.w);
+            const pk=Math.random()<0.6?nbs[0]:nbs[Math.floor(Math.random()*nbs.length)];
+            cells.push({c:pk.c,r:pk.r});
+            used.add(pk.r*cols+pk.c);
+          }
+          const idx=arrows.length;
+          for(const pt of cells)grid[pt.r][pt.c]=idx;
+          exitSet.forEach(k=>{laneW[Math.floor(k/cols)][k%cols]++});
+          arrows.push({id:idx,dx:ch.d.dx,dy:ch.d.dy,lockedBy:null,cells});
+        }
+        if(arrows.length>=2){
+          const res=vbSolveGreedy(arrows,cols,rows,obstacles);
+          if(res.solvable&&(!best||arrows.length>best.length))best=arrows;
+        }
+      }
+      return best;
+    }
+
     const s=await F.getDocs(col('levels'));
     const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
-    let activeId=docs[0]?.id||'';
+    let activeId=window._openCustomLevelId||docs[0]?.id||'';
+    window._openCustomLevelId=null;
     const listWrap=h('div',{className:'stack',style:{gap:'8px'}});
     const editorWrap=h('div',{className:'card'});
-    const newIdInput=h('input',{className:'input mono',placeholder:'New level ID (e.g. 14 or bonus_1)',maxLength:128});
+    const newIdInput=h('input',{className:'input mono',placeholder:'New level ID (e.g. 4, 14, 25)',maxLength:128});
 
     const loadForm=(docId)=>{
       activeId=docId;
       renderList();
       const existing=docs.find(d=>d.id===docId);
-      const idEl=h('input',{className:'input mono',value:docId,disabled:!!existing,placeholder:'1..128 chars (letters, digits, _ or -)',maxLength:128});
-      const diffEl=h('input',{className:'input',value:existing?.difficulty??'medium',maxLength:32,placeholder:'easy / medium / hard / very_hard'});
-      const enabledSw=makeSwitch(existing?.enabled??true,'Enabled','Set true to mark this custom level active.');
-      const dataEl=h('textarea',{className:'textarea mono',style:{minHeight:'200px'},value:JSON.stringify(existing?.data??{cols:7,rows:9,note:'Custom level'},null,2)});
+      const rawData=existing?.data&&typeof existing.data==='object'?existing.data:{};
 
-      const formatBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Format JSON',onclick:()=>{
-        try{dataEl.value=JSON.stringify(JSON.parse(dataEl.value),null,2);toast('JSON formatted','ok')}
-        catch(e){toast('Invalid JSON: '+e.message,'err')}
+      const st={
+        cols:Math.max(4,Math.min(40,Math.round(Number(rawData.cols)||7))),
+        rows:Math.max(5,Math.min(48,Math.round(Number(rawData.rows)||9))),
+        shape:VB_SHAPES.includes(rawData.shape)?rawData.shape:'',
+        mask:[],
+        obstacles:[],
+        arrows:[],
+        tool:'arrow',
+        dirMode:'auto',
+        selectedIdx:-1,
+        verifyRes:null,
+        playTest:false,
+        playRemaining:new Set(),
+        flashIdx:-1,
+        flashMsg:'',
+        dragPath:[],
+        hoverCell:null
+      };
+
+      const masksEqual=(a,b)=>{
+        if(!a||!b||a.length!==b.length)return false;
+        for(let r=0;r<a.length;r++)for(let c=0;c<a[r].length;c++)if(!!a[r][c]!==!!b[r][c])return false;
+        return true;
+      };
+
+      const initFromRaw=(src)=>{
+        st.cols=Math.max(4,Math.min(40,Math.round(Number(src.cols)||7)));
+        st.rows=Math.max(5,Math.min(48,Math.round(Number(src.rows)||9)));
+        st.shape=VB_SHAPES.includes(src.shape)?src.shape:'';
+        st.mask=vbCreateShapeMask(st.shape||null,st.cols,st.rows);
+        if(Array.isArray(src.mask)&&src.mask.length===st.rows){
+          for(let r=0;r<st.rows;r++){
+            if(Array.isArray(src.mask[r])&&src.mask[r].length===st.cols){
+              for(let c=0;c<st.cols;c++)st.mask[r][c]=Boolean(src.mask[r][c]);
+            }
+          }
+        }
+        const obSet=new Set();
+        st.obstacles=[];
+        if(Array.isArray(src.obstacles)){
+          for(const ob of src.obstacles){
+            const c=Math.round(Number(ob?.c)),r=Math.round(Number(ob?.r));
+            if(c>=0&&c<st.cols&&r>=0&&r<st.rows&&st.mask[r][c]){
+              const k=r*st.cols+c;
+              if(!obSet.has(k)){obSet.add(k);st.obstacles.push({c,r})}
+            }
+          }
+        }
+        st.arrows=[];
+        if(Array.isArray(src.arrows)){
+          src.arrows.forEach((a,i)=>{
+            if(!a||!Array.isArray(a.cells)||a.cells.length<2)return;
+            const cells=a.cells.map(pt=>({c:Math.round(Number(pt?.c)),r:Math.round(Number(pt?.r))}))
+              .filter(pt=>pt.c>=0&&pt.c<st.cols&&pt.r>=0&&pt.r<st.rows);
+            if(cells.length<2)return;
+            let dx=Number(a.dx)||0,dy=Number(a.dy)||0;
+            if(Math.abs(dx)+Math.abs(dy)!==1){dx=cells[0].c-cells[1].c;dy=cells[0].r-cells[1].r}
+            if(Math.abs(dx)+Math.abs(dy)!==1){dx=1;dy=0}
+            st.arrows.push({id:i,dx,dy,lockedBy:(a.lockedBy!==undefined&&a.lockedBy!==null)?Number(a.lockedBy):null,cells});
+          });
+        }
+        st.verifyRes=null;
+        st.playTest=false;
+      };
+      initFromRaw(rawData);
+
+      const idEl=h('input',{className:'input mono',value:docId,disabled:!!existing,placeholder:'1..128 chars (letters, digits, _ or -)',maxLength:128});
+      const diffEl=h('input',{className:'input',list:'vb-diff-list',value:existing?.difficulty??'medium',maxLength:32,placeholder:'easy / medium / hard / very_hard'});
+      const diffDatalist=h('datalist',{id:'vb-diff-list'},...['easy','medium','hard','very_hard'].map(x=>h('option',{value:x})));
+      const hintEl=h('input',{className:'input',value:rawData.tutorialHint??'',maxLength:180,placeholder:'Optional player hint banner (e.g. Clear outer arrows first)'});
+      const enabledSw=makeSwitch(existing?.enabled??true,'Enabled','Set true to activate this custom level override.');
+      const bossSw=makeSwitch(!!rawData.isBoss,'Mega Boss Badge','Tag this custom level with MEGA BOSS ribbon.');
+      const bumpVerCheck=h('input',{type:'checkbox',checked:true,style:{width:'16px',height:'16px',accentColor:'var(--teal)',cursor:'pointer'}});
+
+      const colsIn=h('input',{type:'number',className:'input num',min:4,max:40,value:st.cols,style:{width:'74px'}});
+      const rowsIn=h('input',{type:'number',className:'input num',min:5,max:48,value:st.rows,style:{width:'74px'}});
+      const shapeSel=h('select',{className:'select',style:{width:'auto',minWidth:'130px'}},
+        h('option',{value:'',textContent:'Rectangle (None)'}),
+        ...VB_SHAPES.map(sh=>h('option',{value:sh,textContent:sh[0].toUpperCase()+sh.slice(1)}))
+      );
+      shapeSel.value=st.shape;
+
+      const dataEl=h('textarea',{className:'textarea mono',style:{minHeight:'180px'}});
+      const statusBar=h('div',{className:'row',style:{justifyContent:'space-between',gap:'8px',flexWrap:'wrap'}});
+      const statsText=h('span',{className:'field-hint'});
+      const verifyBadge=h('span',{className:'pill pill-muted',textContent:'Not verified yet'});
+      const arrowListEl=h('div',{className:'stack',style:{gap:'6px',maxHeight:'460px',overflowY:'auto'}});
+
+      const canvas=h('canvas',{style:{display:'block',width:'100%',borderRadius:'12px',background:'#F4F8F7',border:'1px solid var(--line)',cursor:'crosshair',touchAction:'none'}});
+      let cellPx=36,padX=18,padY=18;
+
+      const reindexArrows=()=>{
+        const oldToNew=new Map();
+        st.arrows.forEach((a,i)=>{oldToNew.set(a.id,i)});
+        st.arrows.forEach((a,i)=>{
+          a.id=i;
+          if(a.lockedBy!==null&&a.lockedBy!==undefined){
+            a.lockedBy=oldToNew.has(a.lockedBy)?oldToNew.get(a.lockedBy):null;
+            if(a.lockedBy===i)a.lockedBy=null;
+          }else a.lockedBy=null;
+        });
+      };
+
+      const buildPayloadData=()=>{
+        const out={cols:st.cols,rows:st.rows};
+        if(st.shape)out.shape=st.shape;
+        const baseMask=vbCreateShapeMask(st.shape||null,st.cols,st.rows);
+        if(!masksEqual(st.mask,baseMask))out.mask=st.mask.map(row=>row.slice());
+        if(st.obstacles.length)out.obstacles=st.obstacles.map(o=>({c:o.c,r:o.r}));
+        if(hintEl.value.trim())out.tutorialHint=hintEl.value.trim();
+        if(bossSw.get())out.isBoss=true;
+        out.arrows=st.arrows.map((a,i)=>({
+          id:i,dx:a.dx,dy:a.dy,
+          ...(a.lockedBy!==null&&a.lockedBy!==undefined?{lockedBy:a.lockedBy}:{}),
+          cells:a.cells.map(p=>({c:p.c,r:p.r}))
+        }));
+        return out;
+      };
+
+      const syncJson=()=>{dataEl.value=JSON.stringify(buildPayloadData(),null,2)};
+
+      const drawCanvas=()=>{
+        const wrapW=Math.max(320,canvas.parentElement?.clientWidth||520);
+        const maxBoardH=540;
+        cellPx=Math.max(14,Math.min(44,Math.floor((wrapW-36)/st.cols),Math.floor((maxBoardH-36)/st.rows)));
+        const cssW=st.cols*cellPx+36,cssH=st.rows*cellPx+36;
+        const dpr=Math.min(2,window.devicePixelRatio||1);
+        canvas.width=cssW*dpr;canvas.height=cssH*dpr;
+        canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';
+        padX=(cssW-st.cols*cellPx)/2;padY=(cssH-st.rows*cellPx)/2;
+        const ctx=canvas.getContext('2d');
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.clearRect(0,0,cssW,cssH);
+
+        // Cells & mask
+        for(let r=0;r<st.rows;r++){
+          for(let c=0;c<st.cols;c++){
+            const x=padX+c*cellPx,y=padY+r*cellPx;
+            if(!st.mask[r][c]){
+              ctx.fillStyle='#E3ECEB';
+              ctx.fillRect(x+1,y+1,cellPx-2,cellPx-2);
+              continue;
+            }
+            ctx.fillStyle='#FFFFFF';
+            ctx.fillRect(x+1,y+1,cellPx-2,cellPx-2);
+            ctx.strokeStyle='#DCE9E7';
+            ctx.lineWidth=1;
+            ctx.strokeRect(x+0.5,y+0.5,cellPx-1,cellPx-1);
+            ctx.fillStyle='#C3D6D3';
+            ctx.beginPath();ctx.arc(x+cellPx/2,y+cellPx/2,Math.max(1.5,cellPx*0.06),0,Math.PI*2);ctx.fill();
+          }
+        }
+
+        // Hover highlight
+        if(st.hoverCell&&!st.playTest){
+          const {c,r}=st.hoverCell;
+          ctx.fillStyle='rgba(31,158,147,0.12)';
+          ctx.fillRect(padX+c*cellPx+1,padY+r*cellPx+1,cellPx-2,cellPx-2);
+        }
+
+        // Stones / obstacles
+        for(const ob of st.obstacles){
+          const x=padX+ob.c*cellPx+cellPx*0.14,y=padY+ob.r*cellPx+cellPx*0.14,s=cellPx*0.72;
+          ctx.fillStyle='#6C7E8B';
+          ctx.beginPath();ctx.roundRect(x,y,s,s,Math.max(4,cellPx*0.18));ctx.fill();
+          ctx.fillStyle='#91A4B2';
+          ctx.beginPath();ctx.roundRect(x+2,y+2,s*0.55,s*0.35,3);ctx.fill();
+        }
+
+        // Arrows
+        const deadSet=new Set(st.verifyRes?.deadlockedIds||[]);
+        st.arrows.forEach((a,i)=>{
+          if(st.playTest&&!st.playRemaining.has(i))return;
+          const isDead=deadSet.has(i),isSel=i===st.selectedIdx,isFlash=i===st.flashIdx;
+          const color=isFlash?'#EF4444':isDead?'#DC2626':VB_PALETTE[i%VB_PALETTE.length];
+          const pts=a.cells.map(p=>({x:padX+(p.c+0.5)*cellPx,y:padY+(p.r+0.5)*cellPx}));
+          ctx.save();
+          if(isSel){ctx.shadowColor='rgba(31,158,147,0.55)';ctx.shadowBlur=10}
+          ctx.strokeStyle=color;
+          ctx.lineCap='round';ctx.lineJoin='round';
+          ctx.lineWidth=Math.max(4,cellPx*0.30);
+          ctx.beginPath();
+          for(let j=pts.length-1;j>=0;j--){
+            if(j===pts.length-1)ctx.moveTo(pts[j].x,pts[j].y);
+            else ctx.lineTo(pts[j].x,pts[j].y);
+          }
+          ctx.stroke();
+
+          // Arrowhead at head + dx,dy
+          const hd=pts[0];
+          const tipLen=cellPx*0.34,side=cellPx*0.24;
+          const tx=hd.x+a.dx*tipLen,ty=hd.y+a.dy*tipLen;
+          const bx=hd.x-a.dx*(tipLen*0.25),by=hd.y-a.dy*(tipLen*0.25);
+          ctx.fillStyle=color;
+          ctx.beginPath();
+          ctx.moveTo(tx,ty);
+          ctx.lineTo(bx-a.dy*side,by+a.dx*side);
+          ctx.lineTo(bx+a.dy*side,by-a.dx*side);
+          ctx.closePath();ctx.fill();
+
+          // Index / verify order badge at tail
+          const tl=pts[pts.length-1];
+          ctx.shadowBlur=0;
+          ctx.fillStyle='#FFFFFF';
+          ctx.beginPath();ctx.arc(tl.x,tl.y,Math.max(6,cellPx*0.22),0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+          ctx.fillStyle='#132B3A';
+          ctx.font=`700 ${Math.max(9,Math.floor(cellPx*0.26))}px system-ui`;
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          const badge=st.verifyRes?.clearOrder?.[i]?`${st.verifyRes.clearOrder[i]}`:`${i}`;
+          ctx.fillText(badge,tl.x,tl.y+0.5);
+          if(a.lockedBy!==null&&a.lockedBy!==undefined){
+            ctx.fillStyle='#D97706';
+            ctx.font=`700 ${Math.max(8,Math.floor(cellPx*0.22))}px system-ui`;
+            ctx.fillText(`L${a.lockedBy}`,hd.x,hd.y-cellPx*0.3);
+          }
+          ctx.restore();
+        });
+
+        // Active drag preview
+        if(st.dragPath.length>=1){
+          ctx.save();
+          ctx.strokeStyle='rgba(31,158,147,0.85)';
+          ctx.lineCap='round';ctx.lineJoin='round';
+          ctx.lineWidth=Math.max(4,cellPx*0.3);
+          ctx.beginPath();
+          st.dragPath.forEach((p,k)=>{
+            const px=padX+(p.c+0.5)*cellPx,py=padY+(p.r+0.5)*cellPx;
+            if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      };
+
+      const renderArrowList=()=>{
+        const playable=st.mask.flat().filter(Boolean).length;
+        const usedCells=st.arrows.reduce((n,a)=>n+a.cells.length,0);
+        const occPct=playable?Math.round((usedCells/playable)*100):0;
+        statsText.textContent=`${st.cols}×${st.rows} (${playable} playable) · ${st.arrows.length} arrows · ${st.obstacles.length} stones · ${occPct}% fill`;
+        if(st.playTest){
+          verifyBadge.className='pill pill-teal';
+          verifyBadge.textContent=`Play Test: ${st.arrows.length-st.playRemaining.size}/${st.arrows.length} cleared`;
+        }else if(st.verifyRes){
+          if(st.verifyRes.solvable){
+            verifyBadge.className='pill pill-green';
+            verifyBadge.textContent=`✓ Solvable (${st.arrows.length} steps)`;
+          }else{
+            verifyBadge.className='pill pill-red';
+            verifyBadge.textContent=st.verifyRes.error||`✗ Deadlock on ${st.verifyRes.deadlockedIds.map(i=>'#'+i).join(', ')}`;
+          }
+        }else{
+          verifyBadge.className='pill pill-muted';
+          verifyBadge.textContent=st.arrows.length<2?'Draw >= 2 arrows (or auto-gen)':'Edited · click Verify Solvable';
+        }
+        statusBar.replaceChildren(statsText,verifyBadge);
+
+        if(!st.arrows.length){
+          arrowListEl.replaceChildren(h('div',{className:'field-hint',textContent:'Drag across 2+ cells on the grid to draw arrows, or click Auto-Generate.'}));
+          return;
+        }
+        const deadSet=new Set(st.verifyRes?.deadlockedIds||[]);
+        arrowListEl.replaceChildren(...st.arrows.map((a,i)=>{
+          const lockSel=h('select',{className:'select',style:{padding:'3px 6px',fontSize:'11px',width:'auto'},onchange:e=>{
+            a.lockedBy=e.target.value===''?null:Number(e.target.value);
+            st.verifyRes=null;refreshBuilder();
+          }},
+            h('option',{value:'',textContent:'Unlocked'}),
+            ...st.arrows.filter((_,k)=>k!==i).map((_,k)=>{
+              const realIdx=st.arrows.indexOf(st.arrows.filter((__,j)=>j!==i)[k]);
+              return h('option',{value:String(realIdx),textContent:`Key #${realIdx}`});
+            })
+          );
+          lockSel.value=(a.lockedBy!==null&&a.lockedBy!==undefined)?String(a.lockedBy):'';
+          return h('div',{className:'row',style:{justifyContent:'space-between',padding:'6px 8px',borderRadius:'8px',border:'1px solid '+(deadSet.has(i)?'var(--red)':i===st.selectedIdx?'var(--teal)':'var(--line)'),background:i===st.selectedIdx?'var(--teal-soft)':'var(--surface-alt)',cursor:'pointer'},onclick:e=>{if(e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){st.selectedIdx=i;drawCanvas();renderArrowList()}}},
+            h('div',{className:'row',style:{gap:'6px'}},
+              h('span',{style:{width:'10px',height:'10px',borderRadius:'50%',background:VB_PALETTE[i%VB_PALETTE.length]}}),
+              h('b',{className:'mono',textContent:`#${i}`}),
+              h('span',{className:'pill pill-muted',textContent:`${dirSym(a.dx,a.dy)} · ${a.cells.length}c`}),
+              st.verifyRes?.clearOrder?.[i]?h('span',{className:'pill pill-green',textContent:`${st.verifyRes.clearOrder[i]}` }):null
+            ),
+            h('div',{className:'row',style:{gap:'4px'}},
+              lockSel,
+              h('button',{type:'button',className:'btn btn-sm',title:'Flip head & tail',textContent:'⇄',onclick:()=>{
+                a.cells.reverse();
+                a.dx=a.cells[0].c-a.cells[1].c;a.dy=a.cells[0].r-a.cells[1].r;
+                st.verifyRes=null;refreshBuilder();
+              }}),
+              h('button',{type:'button',className:'btn btn-sm',title:'Rotate exit head direction',textContent:'↻',onclick:()=>{
+                const nd=nextDir(a.dx,a.dy);a.dx=nd.dx;a.dy=nd.dy;
+                st.verifyRes=null;refreshBuilder();
+              }}),
+              h('button',{type:'button',className:'btn btn-sm btn-danger',textContent:'×',onclick:()=>{
+                st.arrows.splice(i,1);if(st.selectedIdx===i)st.selectedIdx=-1;reindexArrows();st.verifyRes=null;refreshBuilder();
+              }})
+            )
+          );
+        }));
+      };
+
+      const refreshBuilder=(skipJson)=>{
+        reindexArrows();
+        if(!skipJson)syncJson();
+        drawCanvas();
+        renderArrowList();
+      };
+
+      const findArrowAt=(c,r,onlyRemaining=false)=>st.arrows.findIndex((a,i)=>(!onlyRemaining||st.playRemaining.has(i))&&a.cells.some(p=>p.c===c&&p.r===r));
+      const findObAt=(c,r)=>st.obstacles.findIndex(o=>o.c===c&&o.r===r);
+      const cellFromEvent=(e)=>{
+        const rect=canvas.getBoundingClientRect();
+        const c=Math.floor((e.clientX-rect.left-padX)/cellPx);
+        const r=Math.floor((e.clientY-rect.top-padY)/cellPx);
+        if(c<0||c>=st.cols||r<0||r>=st.rows)return null;
+        return{c,r};
+      };
+
+      const paintToolCell=(c,r,mode)=>{
+        if(mode==='mask'){
+          const next=!st.mask[r][c];
+          st.mask[r][c]=next;
+          if(!next){
+            const obI=findObAt(c,r);if(obI!==-1)st.obstacles.splice(obI,1);
+            const arI=findArrowAt(c,r);if(arI!==-1){st.arrows.splice(arI,1);reindexArrows()}
+          }
+          st.verifyRes=null;
+        }else if(mode==='stone'){
+          if(!st.mask[r][c])return;
+          const arI=findArrowAt(c,r);if(arI!==-1){st.arrows.splice(arI,1);reindexArrows()}
+          const obI=findObAt(c,r);
+          if(obI===-1)st.obstacles.push({c,r});
+          else st.obstacles.splice(obI,1);
+          st.verifyRes=null;
+        }else if(mode==='erase'){
+          const obI=findObAt(c,r);if(obI!==-1){st.obstacles.splice(obI,1);st.verifyRes=null}
+          const arI=findArrowAt(c,r);if(arI!==-1){st.arrows.splice(arI,1);reindexArrows();st.verifyRes=null}
+        }
+      };
+
+      let pointerDown=false,paintedKey='';
+      canvas.addEventListener('pointerdown',e=>{
+        const pt=cellFromEvent(e);if(!pt)return;
+        if(st.playTest){
+          const idx=findArrowAt(pt.c,pt.r,true);
+          if(idx===-1)return;
+          const a=st.arrows[idx];
+          if(a.lockedBy!==null&&a.lockedBy!==undefined&&st.playRemaining.has(Number(a.lockedBy))){
+            st.flashIdx=idx;drawCanvas();setTimeout(()=>{st.flashIdx=-1;drawCanvas()},350);
+            return toast(`Arrow #${idx} is locked by Key #${a.lockedBy}`,'warn');
+          }
+          const occ=new Map();
+          for(const ob of st.obstacles)occ.set(ob.r*st.cols+ob.c,'Stone');
+          st.playRemaining.forEach(ri=>{if(ri!==idx)st.arrows[ri].cells.forEach(p=>occ.set(p.r*st.cols+p.c,`Arrow #${ri}`))});
+          let nc=a.cells[0].c+a.dx,nr=a.cells[0].r+a.dy,hit=null;
+          while(nc>=0&&nc<st.cols&&nr>=0&&nr<st.rows){
+            if(occ.has(nr*st.cols+nc)){hit=occ.get(nr*st.cols+nc);break}
+            nc+=a.dx;nr+=a.dy;
+          }
+          if(hit){
+            st.flashIdx=idx;drawCanvas();setTimeout(()=>{st.flashIdx=-1;drawCanvas()},350);
+            toast(`Arrow #${idx} blocked by ${hit}`,'err');
+          }else{
+            st.playRemaining.delete(idx);
+            drawCanvas();renderArrowList();
+            if(st.playRemaining.size===0)toast('Level Cleared in Play Test!','ok');
+          }
+          return;
+        }
+
+        pointerDown=true;canvas.setPointerCapture(e.pointerId);
+        paintedKey=`${pt.c},${pt.r}`;
+        if(st.tool==='arrow'){
+          const hitA=findArrowAt(pt.c,pt.r);
+          if(hitA!==-1){st.selectedIdx=hitA;pointerDown=false;drawCanvas();renderArrowList();return}
+          if(!st.mask[pt.r][pt.c]||findObAt(pt.c,pt.r)!==-1){pointerDown=false;return}
+          st.dragPath=[pt];drawCanvas();
+        }else{
+          paintToolCell(pt.c,pt.r,st.tool);refreshBuilder();
+        }
+      });
+
+      canvas.addEventListener('pointermove',e=>{
+        const pt=cellFromEvent(e);
+        st.hoverCell=pt;
+        if(!pointerDown||!pt){drawCanvas();return}
+        const key=`${pt.c},${pt.r}`;
+        if(st.tool==='arrow'){
+          const len=st.dragPath.length;if(!len)return;
+          const last=st.dragPath[len-1];
+          if(last.c===pt.c&&last.r===pt.r)return;
+          if(len>=2&&st.dragPath[len-2].c===pt.c&&st.dragPath[len-2].r===pt.r){
+            st.dragPath.pop();drawCanvas();return;
+          }
+          if(Math.abs(pt.c-last.c)+Math.abs(pt.r-last.r)===1){
+            if(st.mask[pt.r][pt.c]&&findObAt(pt.c,pt.r)===-1&&findArrowAt(pt.c,pt.r)===-1&&!st.dragPath.some(p=>p.c===pt.c&&p.r===pt.r)){
+              st.dragPath.push(pt);drawCanvas();
+            }
+          }
+        }else if(key!==paintedKey){
+          paintedKey=key;paintToolCell(pt.c,pt.r,st.tool);refreshBuilder();
+        }
+      });
+
+      const endDrag=()=>{
+        if(!pointerDown)return;
+        pointerDown=false;
+        if(st.tool==='arrow'&&st.dragPath.length>=2){
+          const cells=st.dragPath.slice().reverse();
+          let dx=cells[0].c-cells[1].c,dy=cells[0].r-cells[1].r;
+          if(st.dirMode!=='auto'){
+            const dv=DIR_VECS.find(d=>d.k===st.dirMode);
+            if(dv){dx=dv.dx;dy=dv.dy}
+          }
+          st.arrows.push({id:st.arrows.length,dx,dy,lockedBy:null,cells});
+          st.selectedIdx=st.arrows.length-1;
+          st.verifyRes=null;
+        }
+        st.dragPath=[];refreshBuilder();
+      };
+      canvas.addEventListener('pointerup',endDrag);
+      canvas.addEventListener('pointercancel',endDrag);
+      canvas.addEventListener('pointerleave',()=>{st.hoverCell=null;if(!pointerDown)drawCanvas()});
+
+      // Controls & Toolbars
+      const toolBtns=[['arrow','Draw Arrow'],['stone','Stone Brush'],['mask','Mask Brush'],['erase','Erase']];
+      const toolBar=h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}});
+      const dirSel=h('select',{className:'select',style:{width:'auto',padding:'6px 10px',fontSize:'12px'},onchange:e=>{st.dirMode=e.target.value}},
+        h('option',{value:'auto',textContent:'Dir: Auto (Drag)'}),
+        ...DIR_VECS.map(d=>h('option',{value:d.k,textContent:`Dir: ${d.sym} ${d.k}`}))
+      );
+      const playBtn=h('button',{type:'button',className:'btn btn-sm',onclick:()=>{
+        if(!st.arrows.length)return toast('Draw or generate arrows before Play Test','warn');
+        st.playTest=!st.playTest;
+        st.playRemaining=new Set(st.arrows.map((_,i)=>i));
+        playBtn.className='btn btn-sm'+(st.playTest?' btn-primary':'');
+        playBtn.textContent=st.playTest?'↺ Reset / Stop Test':'▶ Play Test';
+        drawCanvas();renderArrowList();
+      }},'▶ Play Test');
+
+      const renderTools=()=>{
+        toolBar.replaceChildren(
+          ...toolBtns.map(([k,lbl])=>h('button',{type:'button',className:'btn btn-sm'+(st.tool===k?' btn-primary':''),textContent:lbl,onclick:()=>{st.tool=k;st.playTest=false;playBtn.className='btn btn-sm';playBtn.textContent='▶ Play Test';renderTools();drawCanvas()}})),
+          dirSel,
+          playBtn
+        );
+      };
+      renderTools();
+
+      const applySizeBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Apply Size',onclick:()=>{
+        const nc=Math.max(4,Math.min(40,Math.round(Number(colsIn.value)||7)));
+        const nr=Math.max(5,Math.min(48,Math.round(Number(rowsIn.value)||9)));
+        colsIn.value=nc;rowsIn.value=nr;
+        st.cols=nc;st.rows=nr;st.mask=vbCreateShapeMask(st.shape||null,nc,nr);
+        st.obstacles=st.obstacles.filter(o=>o.c<nc&&o.r<nr&&st.mask[o.r][o.c]);
+        st.arrows=st.arrows.filter(a=>a.cells.every(p=>p.c<nc&&p.r<nr&&st.mask[p.r][p.c]));
+        st.verifyRes=null;refreshBuilder();
+      }});
+
+      const applyShapeBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Apply Shape',onclick:()=>{
+        st.shape=shapeSel.value;
+        st.mask=vbCreateShapeMask(st.shape||null,st.cols,st.rows);
+        st.obstacles=st.obstacles.filter(o=>st.mask[o.r][o.c]);
+        st.arrows=st.arrows.filter(a=>a.cells.every(p=>st.mask[p.r][p.c]));
+        st.verifyRes=null;refreshBuilder();
+      }});
+
+      const autoGenBtn=h('button',{type:'button',className:'btn btn-sm',onclick:()=>{
+        const playable=st.mask.flat().filter(Boolean).length;
+        const target=Math.max(3,Math.min(200,Math.round((playable-st.obstacles.length)*0.55)));
+        const gen=vbAutoGenerate(st.cols,st.rows,st.mask,st.obstacles,target);
+        if(!gen)return toast('Could not auto-fit solvable arrows — try larger grid or fewer stones','err');
+        st.arrows=gen;st.selectedIdx=-1;
+        st.verifyRes=vbSolveGreedy(st.arrows,st.cols,st.rows,st.obstacles);
+        refreshBuilder();toast(`Generated ${gen.length} solvable arrows`,'ok');
+      }},svg(ICONS.wand||ICONS.check,14),h('span',{textContent:'Auto-Generate'}));
+
+      const verifyBtn=h('button',{type:'button',className:'btn btn-sm btn-primary',onclick:()=>{
+        if(st.arrows.length<2)return toast('Draw at least 2 arrows to verify','warn');
+        st.verifyRes=vbSolveGreedy(st.arrows,st.cols,st.rows,st.obstacles);
+        drawCanvas();renderArrowList();
+        toast(st.verifyRes.solvable?`Verified solvable in ${st.arrows.length} moves!`:(st.verifyRes.error||`Deadlock found on ${st.verifyRes.deadlockedIds.length} arrow(s)`),st.verifyRes.solvable?'ok':'err');
+      }},svg(ICONS.check,14),h('span',{textContent:'Verify Solvable'}));
+
+      const clearBtn=h('button',{type:'button',className:'btn btn-sm btn-danger',textContent:'Clear Arrows',onclick:()=>{
+        st.arrows=[];st.obstacles=[];st.selectedIdx=-1;st.verifyRes=null;refreshBuilder();
+      }});
+
+      const syncFromJsonBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Apply JSON to Canvas',onclick:()=>{
+        try{
+          const parsed=JSON.parse(dataEl.value);
+          if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return toast('JSON must be an object','err');
+          initFromRaw(parsed);
+          colsIn.value=st.cols;rowsIn.value=st.rows;shapeSel.value=st.shape;
+          hintEl.value=parsed.tutorialHint??'';
+          refreshBuilder(true);toast('Canvas synced from JSON','ok');
+        }catch(e){toast('Invalid JSON: '+e.message,'err')}
       }});
 
       const saveBtn=h('button',{type:'button',className:'btn btn-primary',onclick:run(async()=>{
         const targetId=idEl.value.trim();
-        if(!/^[a-zA-Z0-9_\-]{1,128}$/.test(targetId))return toast('Level ID sirf letters, digits, _ aur - (1..128 chars) ho sakta hai','err');
+        if(!/^[a-zA-Z0-9_\-]{1,128}$/.test(targetId))return toast('Level ID must be 1..128 letters, digits, _ or -','err');
         const difficulty=diffEl.value.trim();
-        if(!difficulty||difficulty.length>32)return toast('Difficulty 1..32 chars honi chahiye','err');
+        if(!difficulty||difficulty.length>32)return toast('Difficulty must be 1..32 chars','err');
         let parsed;
-        try{parsed=JSON.parse(dataEl.value)}catch(e){return toast('Data JSON valid nahi hai: '+e.message,'err')}
-        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return toast('Data JSON ek object map ({ ... }) hona chahiye','err');
+        try{parsed=JSON.parse(dataEl.value)}catch(e){return toast('JSON invalid: '+e.message,'err')}
+        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return toast('Level data must be a JSON object','err');
+        if(Array.isArray(parsed.arrows)&&parsed.arrows.length>0){
+          if(parsed.arrows.length<2)return toast('Custom explicit boards need at least 2 arrows (or 0 to override generator settings only)','err');
+          const chk=vbSolveGreedy(st.arrows,st.cols,st.rows,st.obstacles);
+          st.verifyRes=chk;drawCanvas();renderArrowList();
+          if(!chk.solvable)return toast(chk.error||'Cannot save deadlocked level — fix red arrows first!','err');
+        }
         const payload={difficulty,enabled:enabledSw.get(),data:parsed};
+        const bump=bumpVerCheck.checked;
         const {ok,details}=await confirmAction({
           title:`Save levels/${targetId}?`,
-          message:`Save custom level "${targetId}" (difficulty: ${difficulty}, enabled: ${payload.enabled})?`,
-          confirmText:'Save Level',
-          withReason:true
+          message:`Save "${targetId}" (${difficulty}, ${st.cols}×${st.rows}, ${st.arrows.length} arrows)${bump?' and auto-bump config/app.contentVersion (+1)':''}?`,
+          confirmText:'Save Level',withReason:true
         });
         if(!ok)return;
         await F.setDoc(ref('levels/'+targetId),payload);
-        await log('update levels/'+targetId,{newValue:`difficulty:${difficulty}, enabled:${payload.enabled}`,...(details?{details}:{})});
-        toast(`levels/${targetId} saved`,'ok');
+        await log('update levels/'+targetId,{newValue:`difficulty:${difficulty}, ${st.cols}x${st.rows}, ${st.arrows.length}a, enabled:${payload.enabled}`,...(details?{details}:{})});
+        if(bump){
+          const appSnap=await F.getDoc(ref('config/app'));
+          const curApp=merge(D.app,appSnap.data());
+          const cleanApp={};
+          for(const k of ['maintenanceMode','maintenanceMessage','minVersionCode','latestVersionCode','updateUrl','privacyUrl','supportUrl','rateUrl','contentVersion'])if(curApp[k]!==undefined)cleanApp[k]=curApp[k];
+          const oldV=Math.max(0,Math.round(Number(cleanApp.contentVersion)||1));
+          cleanApp.contentVersion=oldV+1;
+          await F.setDoc(ref('config/app'),cleanApp);
+          await log('update config/app',{oldValue:`c${oldV}`,newValue:`c${cleanApp.contentVersion}`,details:`Auto-bump after saving levels/${targetId}`});
+          await refreshEnvSummary();
+        }
+        toast(`levels/${targetId} saved${bump?' & contentVersion bumped':''}`,'ok');
         await pages.customLevels(box);
       })},svg(ICONS.check,15),h('span',{textContent:'Save Level'}));
 
       const delBtn=existing?h('button',{type:'button',className:'btn btn-danger',onclick:run(async()=>{
-        const {ok,details}=await confirmAction({
-          title:`Delete levels/${docId}?`,
-          message:`Permanently delete custom level "${docId}"?`,
-          confirmText:'Delete Level',
-          confirmClass:'btn-danger',
-          withReason:true
-        });
+        const {ok,details}=await confirmAction({title:`Delete levels/${docId}?`,message:`Permanently delete custom level "${docId}"?`,confirmText:'Delete Level',confirmClass:'btn-danger',withReason:true});
         if(!ok)return;
         await F.deleteDoc(ref('levels/'+docId));
         await log('delete levels/'+docId,details?{details}:{});
@@ -2419,38 +3534,65 @@ const pages={
       })},svg(ICONS.trash,14),h('span',{textContent:'Delete'})):null;
 
       editorWrap.replaceChildren(
+        diffDatalist,
         h('div',{className:'card-header'},
-          h('div',{},h('h3',{className:'card-title',textContent:existing?`Edit levels/${docId}`:'Create New Custom Level'}),h('p',{className:'card-desc',textContent:'Validated against firestore.rules isValidLevel().'})),
+          h('div',{},h('h3',{className:'card-title',textContent:existing?`Visual Level Builder — levels/${docId}`:'Visual Level Builder — New Level'}),h('p',{className:'card-desc',textContent:'Draw arrows on the grid, paint stones/masks, test play, verify solveGreedy & auto-bump contentVersion.'})),
           existing?h('span',{className:'pill '+(existing.enabled?'pill-green':'pill-muted'),textContent:existing.enabled?'Enabled':'Disabled'}):h('span',{className:'pill pill-amber',textContent:'New Draft'})
         ),
         h('div',{className:'stack',style:{gap:'12px'}},
-          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+          h('div',{className:'grid cols-3',style:{gap:'10px'}},
             h('div',{className:'field'},h('label',{className:'field-label',textContent:'Level ID'}),idEl),
-            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Difficulty (1..32 chars)'}),diffEl)
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Difficulty'}),diffEl),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Tutorial Hint'}),hintEl)
           ),
-          enabledSw.el,
-          h('div',{className:'field'},h('label',{className:'field-label'},'Level Data JSON (map)',formatBtn),dataEl),
-          h('div',{className:'row',style:{justifyContent:'flex-end'}},delBtn,saveBtn)
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},enabledSw.el,bossSw.el),
+          h('div',{className:'row',style:{gap:'8px',flexWrap:'wrap',padding:'10px',borderRadius:'10px',background:'var(--surface-alt)',border:'1px solid var(--line)'}},
+            h('span',{className:'field-label',style:{margin:0},textContent:'Grid'}),colsIn,h('span',{textContent:'×'}),rowsIn,applySizeBtn,
+            h('span',{className:'field-label',style:{margin:0,marginLeft:'6px'},textContent:'Shape'}),shapeSel,applyShapeBtn,
+            autoGenBtn,verifyBtn,clearBtn
+          ),
+          toolBar,
+          h('div',{className:'grid cols-2',style:{gap:'14px',alignItems:'start'}},
+            h('div',{className:'stack',style:{gap:'8px'}},canvas,statusBar),
+            h('div',{className:'stack',style:{gap:'8px',padding:'10px',borderRadius:'10px',border:'1px solid var(--line)',background:'var(--surface-alt)'}},
+              h('div',{className:'row',style:{justifyContent:'space-between'}},h('b',{textContent:'Arrow Inspector'}),h('span',{className:'field-hint',textContent:'Click canvas arrow to select'})),
+              arrowListEl
+            )
+          ),
+          h('details',{style:{border:'1px solid var(--line)',borderRadius:'10px',padding:'10px'}},
+            h('summary',{style:{cursor:'pointer',fontWeight:600},textContent:'Raw Level Data JSON (Bidirectional Sync)'}),
+            h('div',{className:'stack',style:{gap:'8px',marginTop:'10px'}},
+              h('div',{className:'row',style:{justifyContent:'flex-end'}},syncFromJsonBtn),
+              dataEl
+            )
+          ),
+          h('div',{className:'row',style:{justifyContent:'space-between',flexWrap:'wrap',gap:'10px'}},
+            h('label',{className:'row',style:{gap:'8px',cursor:'pointer'}},bumpVerCheck,h('span',{textContent:'Auto-bump config/app.contentVersion (+1) on Save'})),
+            h('div',{className:'row'},delBtn,saveBtn)
+          )
         )
       );
+      hintEl.oninput=()=>syncJson();
+      requestAnimationFrame(()=>refreshBuilder());
     };
 
     const renderList=()=>{
-      if(!docs.length){
-        listWrap.replaceChildren(h('div',{className:'field-hint',textContent:'Abhi levels collection mein koi document nahi hai.'}));
-        return;
-      }
-      listWrap.replaceChildren(...docs.map(d=>
-        h('button',{type:'button',className:'switch-row',style:{width:'100%',borderColor:d.id===activeId?'var(--teal)':'var(--line)',background:d.id===activeId?'var(--teal-soft)':'var(--surface-alt)'},onclick:()=>loadForm(d.id)},
-          h('div',{},h('b',{className:'mono',textContent:d.id}),h('div',{className:'field-hint',textContent:d.difficulty||'-'})),
-          h('span',{className:'pill '+(d.enabled?'pill-green':'pill-muted'),textContent:d.enabled?'Enabled':'Off'})
-        )
-      ));
+      if(!docs.length){listWrap.replaceChildren(h('div',{className:'field-hint',textContent:'No custom levels saved yet. Enter a level number like 4, 14 or 25 to build one!'}));return}
+      listWrap.replaceChildren(...docs.map(d=>{
+        const arrN=Array.isArray(d.data?.arrows)?d.data.arrows.length:0;
+        const obN=Array.isArray(d.data?.obstacles)?d.data.obstacles.length:0;
+        const dim=(d.data?.cols&&d.data?.rows)?`${d.data.cols}×${d.data.rows}`:'auto';
+        const sh=d.data?.shape?` · ${d.data.shape}`:'';
+        return h('button',{type:'button',className:'switch-row',style:{width:'100%',borderColor:d.id===activeId?'var(--teal)':'var(--line)',background:d.id===activeId?'var(--teal-soft)':'var(--surface-alt)'},onclick:()=>loadForm(d.id)},
+          h('div',{},h('b',{className:'mono',textContent:`Level ${d.id}`}),h('div',{className:'field-hint',textContent:`${d.difficulty||'-'} · ${dim}${sh} · ${arrN}a${obN?` · ${obN}s`:''}`})),
+          h('span',{className:'pill '+(d.enabled?'pill-green':'pill-muted'),textContent:d.enabled?'On':'Off'})
+        );
+      }));
     };
 
     box.replaceChildren(
       h('div',{className:'banner banner-teal',style:{marginBottom:'16px'}},
-        h('div',{},h('b',{textContent:'Reserved Collection Notice'}),h('div',{className:'field-hint',textContent:'firestore.rules already allows /levels/{id}, but the current Android app does not fetch custom level overrides yet.'}))
+        h('div',{},h('b',{textContent:'Custom Levels Live Over-the-Air'}),h('div',{className:'field-hint',textContent:'Game fetches enabled /levels/{number} overrides whenever config/app.contentVersion increases — no APK update required.'}))
       ),
       h('div',{className:'split-players'},
         h('div',{className:'card'},
@@ -2530,23 +3672,311 @@ const pages={
     render();
   },
 
+  async promoCodes(box){
+    const s=await F.getDocs(col('promoCodes'));
+    const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id.localeCompare(b.id));
+    let activeId=docs[0]?.id||'';
+    let filterMode='all';
+    const listWrap=h('div',{className:'stack',style:{gap:'8px'}});
+    const editorWrap=h('div',{className:'card'});
+    const newCodeIn=h('input',{className:'input mono',placeholder:'New promo code (e.g. SUKOON100)',maxLength:128});
+
+    const toLocalDt=(ts)=>{
+      try{
+        const dt=ts?.toDate?ts.toDate():ts?new Date(ts):null;
+        if(!dt||isNaN(dt.getTime()))return '';
+        const off=dt.getTimezoneOffset()*60000;
+        return new Date(dt.getTime()-off).toISOString().slice(0,16);
+      }catch(_){return ''}
+    };
+
+    const loadForm=(codeId)=>{
+      activeId=codeId;
+      renderList();
+      const existing=docs.find(d=>d.id===codeId);
+      const idEl=h('input',{className:'input mono',value:codeId,disabled:!!existing,placeholder:'SUKOON100',maxLength:128});
+      const activeSw=makeSwitch(existing?.active??true,'Promo Code Active','Uncheck to pause code redemptions immediately.');
+      const coinsIn=makeNumInput(existing?.coins??50,true,'promo.coins',{min:0,max:100000});
+      const hintsIn=makeNumInput(existing?.hints??0,true,'promo.hints',{min:0,max:10000});
+      const erasersIn=makeNumInput(existing?.erasers??0,true,'promo.erasers',{min:0,max:10000});
+      const maxUsesIn=makeNumInput(existing?.maxUses??100,true,'promo.maxUses',{min:1,max:10000000});
+      const usedIn=makeNumInput(existing?.usedCount??0,true,'promo.usedCount',{min:0,max:10000000});
+
+      const themeDl=h('datalist',{id:'promo-themes'},...['mist','mint','ocean','sakura','lavender','night'].map(t=>h('option',{value:t})));
+      const skinDl=h('datalist',{id:'promo-skins'},...['classic','ribbon','neon','candy'].map(sk=>h('option',{value:sk})));
+      const themeIn=h('input',{className:'input mono',list:'promo-themes',value:existing?.themeId??'',placeholder:'Optional (e.g. sakura)',maxLength:64});
+      const skinIn=h('input',{className:'input mono',list:'promo-skins',value:existing?.skinId??'',placeholder:'Optional (e.g. neon)',maxLength:64});
+      const expIn=h('input',{type:'datetime-local',className:'input',value:toLocalDt(existing?.expiresAt)});
+      const msgIn=h('input',{className:'input',value:existing?.message??'',maxLength:300,placeholder:'Optional popup message on redeem'});
+
+      const setExpHours=(hrs)=>{
+        if(hrs===null){expIn.value='';return}
+        const dt=new Date(Date.now()+hrs*3600000);
+        const off=dt.getTimezoneOffset()*60000;
+        expIn.value=new Date(dt.getTime()-off).toISOString().slice(0,16);
+      };
+
+      const saveBtn=h('button',{type:'button',className:'btn btn-primary',onclick:run(async()=>{
+        const targetId=idEl.value.trim();
+        if(!/^[a-zA-Z0-9_\-]{1,128}$/.test(targetId))return toast('Code ID must be 1..128 letters, digits, _ or -','err');
+        const coins=Math.round(Number(coinsIn.value)||0);
+        const hints=Math.round(Number(hintsIn.value)||0);
+        const erasers=Math.round(Number(erasersIn.value)||0);
+        const maxUses=Math.round(Number(maxUsesIn.value)||1);
+        const usedCount=Math.round(Number(usedIn.value)||0);
+        if(coins<0||coins>100000||hints<0||hints>10000||erasers<0||erasers>10000)return toast('Reward amounts exceed limits','err');
+        if(maxUses<1||maxUses>10000000||usedCount<0||usedCount>maxUses)return toast('usedCount must be 0..maxUses (maxUses >= 1)','err');
+
+        let expiresAt=null;
+        if(expIn.value){
+          const dt=new Date(expIn.value);
+          if(isNaN(dt.getTime()))return toast('Invalid expiry date','err');
+          expiresAt=F.Timestamp.fromDate(dt);
+        }
+        const payload={active:activeSw.get(),coins,hints,erasers,maxUses,usedCount,expiresAt};
+        const tVal=themeIn.value.trim();
+        const sVal=skinIn.value.trim();
+        const mVal=msgIn.value.trim();
+        if(tVal)payload.themeId=tVal.slice(0,64);
+        if(sVal)payload.skinId=sVal.slice(0,64);
+        if(mVal)payload.message=mVal.slice(0,300);
+
+        const {ok,details}=await confirmAction({
+          title:`Save promoCodes/${targetId}?`,
+          message:`Code "${targetId}": ${coins}c, ${hints}h, ${erasers}e${tVal?`, theme:${tVal}`:''}${sVal?`, skin:${sVal}`:''} (limit ${maxUses}, active: ${payload.active})`,
+          confirmText:'Save Promo Code',withReason:true
+        });
+        if(!ok)return;
+        await F.setDoc(ref('promoCodes/'+targetId),payload);
+        await log('update promoCodes/'+targetId,{newValue:`active:${payload.active}, ${coins}c/${hints}h/${erasers}e, max:${maxUses}`,...(details?{details}:{})});
+        toast(`promoCodes/${targetId} saved`,'ok');
+        await pages.promoCodes(box);
+      })},svg(ICONS.check,15),h('span',{textContent:'Save Promo Code'}));
+
+      const delBtn=existing?h('button',{type:'button',className:'btn btn-danger',onclick:run(async()=>{
+        const {ok,details}=await confirmAction({title:`Delete promoCodes/${codeId}?`,message:`Delete promo code "${codeId}" permanently?`,confirmText:'Delete Code',confirmClass:'btn-danger',withReason:true});
+        if(!ok)return;
+        await F.deleteDoc(ref('promoCodes/'+codeId));
+        await log('delete promoCodes/'+codeId,details?{details}:{});
+        toast(`promoCodes/${codeId} deleted`,'warn');
+        await pages.promoCodes(box);
+      })},svg(ICONS.trash,14),h('span',{textContent:'Delete'})):null;
+
+      editorWrap.replaceChildren(
+        themeDl,skinDl,
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:existing?`Edit Code: ${codeId}`:'Create New Promo Code'}),h('p',{className:'card-desc',textContent:'Validated against firestore.rules isValidPromoCode().'})),
+          existing?h('span',{className:'pill '+(existing.active?'pill-green':'pill-muted'),textContent:existing.active?'Active':'Paused'}):h('span',{className:'pill pill-amber',textContent:'New Draft'})
+        ),
+        h('div',{className:'stack',style:{gap:'12px'}},
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Promo Code ID'}),idEl),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Redeem Message (optional)'}),msgIn)
+          ),
+          activeSw.el,
+          h('div',{className:'grid cols-3',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins (0..100k)'}),coinsIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Hints (0..10k)'}),hintsIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Erasers (0..10k)'}),erasersIn)
+          ),
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Uses (1..10M)'}),maxUsesIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Used Count'}),usedIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Unlock Theme ID (optional)'}),themeIn),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Unlock Skin ID (optional)'}),skinIn)
+          ),
+          h('div',{className:'field'},
+            h('label',{className:'field-label',textContent:'Expiry Date/Time (optional)'}),
+            h('div',{className:'row',style:{gap:'8px',flexWrap:'wrap'}},
+              h('div',{style:{flex:1,minWidth:'210px'}},expIn),
+              h('button',{type:'button',className:'btn btn-sm',textContent:'+24h',onclick:()=>setExpHours(24)}),
+              h('button',{type:'button',className:'btn btn-sm',textContent:'+7d',onclick:()=>setExpHours(24*7)}),
+              h('button',{type:'button',className:'btn btn-sm',textContent:'+30d',onclick:()=>setExpHours(24*30)}),
+              h('button',{type:'button',className:'btn btn-sm',textContent:'No Expiry',onclick:()=>setExpHours(null)})
+            )
+          ),
+          h('div',{className:'row',style:{justifyContent:'flex-end'}},delBtn,saveBtn)
+        )
+      );
+    };
+
+    const filterRow=h('div',{className:'row',style:{gap:'6px',marginBottom:'10px'}});
+    const renderList=()=>{
+      filterRow.replaceChildren(...['all','active','inactive'].map(f=>
+        h('button',{type:'button',className:'btn btn-sm'+(filterMode===f?' btn-primary':''),textContent:f[0].toUpperCase()+f.slice(1),onclick:()=>{filterMode=f;renderList()}})
+      ));
+      const now=Date.now();
+      const filtered=docs.filter(d=>{
+        const expMs=d.expiresAt?.toDate?d.expiresAt.toDate().getTime():null;
+        const isLive=!!d.active&&(d.usedCount||0)<(d.maxUses||1)&&(!expMs||expMs>now);
+        if(filterMode==='active')return isLive;
+        if(filterMode==='inactive')return !isLive;
+        return true;
+      });
+      if(!filtered.length){listWrap.replaceChildren(h('div',{className:'field-hint',textContent:'No promo codes match this filter.'}));return}
+      listWrap.replaceChildren(...filtered.map(d=>{
+        const expMs=d.expiresAt?.toDate?d.expiresAt.toDate().getTime():null;
+        const expired=!!expMs&&expMs<=now;
+        const depleted=(d.usedCount||0)>=(d.maxUses||1);
+        const pillCls=(d.active&&!expired&&!depleted)?'pill-green':'pill-muted';
+        const pillTxt=!d.active?'Paused':expired?'Expired':depleted?'Maxed':'Active';
+        const rewards=[d.coins?`${d.coins}c`:null,d.hints?`${d.hints}h`:null,d.erasers?`${d.erasers}e`:null,d.themeId||null,d.skinId||null].filter(Boolean).join(' · ')||'0c';
+        return h('button',{type:'button',className:'switch-row',style:{width:'100%',borderColor:d.id===activeId?'var(--teal)':'var(--line)',background:d.id===activeId?'var(--teal-soft)':'var(--surface-alt)'},onclick:()=>loadForm(d.id)},
+          h('div',{},h('b',{className:'mono',textContent:d.id}),h('div',{className:'field-hint',textContent:`${rewards} · ${d.usedCount??0}/${d.maxUses??1} uses`})),
+          h('span',{className:'pill '+pillCls,textContent:pillTxt})
+        );
+      }));
+    };
+
+    box.replaceChildren(
+      h('div',{className:'split-players'},
+        h('div',{className:'card'},
+          h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:`Promo Codes (${docs.length})`}),h('p',{className:'card-desc',textContent:'Single-use per UID; enforced by firestore.rules.'}))),
+          filterRow,
+          h('form',{className:'row',style:{marginBottom:'12px'},onsubmit:e=>{e.preventDefault();const id=newCodeIn.value.trim();if(id)loadForm(id)}},
+            h('div',{style:{flex:1}},newCodeIn),
+            h('button',{type:'submit',className:'btn btn-sm btn-primary',textContent:'New / Open'})
+          ),
+          listWrap
+        ),
+        editorWrap
+      )
+    );
+    renderList();
+    loadForm(activeId||'SUKOON50');
+  },
+
+  async feedback(box){
+    let docs=[];
+    try{
+      const s=await F.getDocs(F.query(col('feedback'),F.orderBy('createdAt','desc'),F.limit(200)));
+      docs=s.docs.map(d=>({id:d.id,...d.data()}));
+    }catch(_){
+      const s=await F.getDocs(col('feedback'));
+      docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    }
+    let statusFilter='all',catFilter='all',qText='';
+    const listWrap=h('div',{className:'stack',style:{gap:'10px'}});
+    const searchIn=h('input',{className:'input',placeholder:'Search message, UID or level #...',oninput:e=>{qText=e.target.value.trim().toLowerCase();renderFeed()}});
+    const statusBtns=h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}});
+    const catBtns=h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}});
+
+    const updateStatus=(item,nextStatus)=>run(async()=>{
+      await F.updateDoc(ref('feedback/'+item.id),{status:nextStatus});
+      await log('update feedback/'+item.id,{oldValue:`status:${item.status}`,newValue:`status:${nextStatus}`,targetUid:item.uid});
+      await refreshEnvSummary();
+      toast(`Feedback marked ${nextStatus}`,'ok');
+      await pages.feedback(box);
+    })();
+
+    const deleteItem=(item)=>run(async()=>{
+      const {ok,details}=await confirmAction({title:'Delete feedback report?',message:`Delete "${(item.message||'').slice(0,80)}" from UID ${item.uid}?`,confirmText:'Delete',confirmClass:'btn-danger',withReason:true});
+      if(!ok)return;
+      await F.deleteDoc(ref('feedback/'+item.id));
+      await log('delete feedback/'+item.id,{targetUid:item.uid,...(details?{details}:{})});
+      await refreshEnvSummary();
+      toast('Feedback deleted','warn');
+      await pages.feedback(box);
+    })();
+
+    const renderFeed=()=>{
+      statusBtns.replaceChildren(...['all','open','in_progress','resolved'].map(st=>
+        h('button',{type:'button',className:'btn btn-sm'+(statusFilter===st?' btn-primary':''),textContent:st==='all'?'All Status':st.replace('_',' '),onclick:()=>{statusFilter=st;renderFeed()}})
+      ));
+      catBtns.replaceChildren(...['all','bug','suggestion','other'].map(ct=>
+        h('button',{type:'button',className:'btn btn-sm'+(catFilter===ct?' btn-primary':''),textContent:ct==='all'?'All Categories':ct,onclick:()=>{catFilter=ct;renderFeed()}})
+      ));
+      const rows=docs.filter(d=>{
+        if(statusFilter!=='all'&&d.status!==statusFilter)return false;
+        if(catFilter!=='all'&&d.category!==catFilter)return false;
+        if(qText){
+          const hay=`${d.uid||''} ${d.message||''} ${d.level||''} ${d.id}`.toLowerCase();
+          if(!hay.includes(qText))return false;
+        }
+        return true;
+      });
+      if(!rows.length){listWrap.replaceChildren(h('div',{className:'card'},h('div',{className:'field-hint',textContent:'No player feedback matches the selected filters.'})));return}
+      listWrap.replaceChildren(...rows.map(d=>{
+        const catCls=d.category==='bug'?'pill-red':d.category==='suggestion'?'pill-teal':'pill-blue';
+        const stCls=d.status==='resolved'?'pill-green':d.status==='in_progress'?'pill-blue':'pill-amber';
+        const dt=d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():'-';
+        return h('div',{className:'card'},
+          h('div',{className:'row',style:{justifyContent:'space-between',flexWrap:'wrap',gap:'8px',marginBottom:'8px'}},
+            h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}},
+              h('span',{className:'pill '+catCls,textContent:(d.category||'other').toUpperCase()}),
+              h('span',{className:'pill '+stCls,textContent:d.status||'open'}),
+              h('span',{className:'pill pill-muted',textContent:`Level ${d.level??'-'}`}),
+              h('span',{className:'pill pill-muted',textContent:`v${d.versionCode??'-'}`})
+            ),
+            h('span',{className:'field-hint',textContent:dt})
+          ),
+          h('p',{style:{margin:'0 0 10px 0',whiteSpace:'pre-wrap',wordBreak:'break-word',lineHeight:1.45},textContent:d.message||'-'}),
+          h('div',{className:'row',style:{justifyContent:'space-between',flexWrap:'wrap',gap:'8px'}},
+            h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}},
+              h('span',{className:'mono field-hint',textContent:`UID: ${d.uid||'-'}`}),
+              h('button',{type:'button',className:'btn btn-sm',onclick:async()=>{await navigator.clipboard?.writeText(d.uid||'');toast('UID copied','ok')}},svg(ICONS.copy,13),h('span',{textContent:'Copy UID'})),
+              d.level?h('button',{type:'button',className:'btn btn-sm',textContent:`Fix Level ${d.level}`,onclick:()=>{window._openCustomLevelId=String(d.level);open('customLevels')}}):null
+            ),
+            h('div',{className:'row',style:{gap:'6px',flexWrap:'wrap'}},
+              d.status==='open'?h('button',{type:'button',className:'btn btn-sm',textContent:'In Progress',onclick:()=>updateStatus(d,'in_progress')}):null,
+              d.status!=='resolved'?h('button',{type:'button',className:'btn btn-sm btn-primary',textContent:'Mark Resolved',onclick:()=>updateStatus(d,'resolved')}):h('button',{type:'button',className:'btn btn-sm',textContent:'Reopen',onclick:()=>updateStatus(d,'open')}),
+              h('button',{type:'button',className:'btn btn-sm btn-danger',onclick:()=>deleteItem(d)},svg(ICONS.trash,13))
+            )
+          )
+        );
+      }));
+    };
+
+    const openN=docs.filter(d=>d.status==='open').length;
+    const bugN=docs.filter(d=>d.category==='bug').length;
+    const resN=docs.filter(d=>d.status==='resolved').length;
+    box.replaceChildren(
+      h('div',{className:'card',style:{marginBottom:'14px'}},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'Player Feedback & Bug Inbox'}),h('p',{className:'card-desc',textContent:'Review bug reports & level difficulty feedback. Click Fix Level to open directly in Visual Level Builder.'})),
+          h('div',{className:'row',style:{gap:'6px'}},
+            h('span',{className:'pill '+(openN?'pill-amber':'pill-green'),textContent:`${openN} Open`}),
+            h('span',{className:'pill pill-red',textContent:`${bugN} Bugs`}),
+            h('span',{className:'pill pill-muted',textContent:`${resN} Resolved`})
+          )
+        ),
+        h('div',{className:'stack',style:{gap:'10px'}},
+          searchIn,
+          h('div',{className:'row',style:{justifyContent:'space-between',flexWrap:'wrap',gap:'8px'}},statusBtns,catBtns)
+        )
+      ),
+      listWrap
+    );
+    renderFeed();
+  },
+
   async backup(box){
-    const preview=h('pre',{className:'mono',style:{margin:0,maxHeight:'420px',overflow:'auto',padding:'14px',borderRadius:'12px',background:'var(--surface-alt)',border:'1px solid var(--line)'},textContent:'Click "Load Preview" to inspect config, daily & levels documents...'});
-    const stats=h('div',{className:'row',style:{gap:'8px'}});
+    const preview=h('pre',{className:'mono',style:{margin:0,maxHeight:'420px',overflow:'auto',padding:'14px',borderRadius:'12px',background:'var(--surface-alt)',border:'1px solid var(--line)'},textContent:'Click "Load Preview" to inspect config, daily, levels, promoCodes & feedback documents...'});
+    const stats=h('div',{className:'row',style:{gap:'8px',flexWrap:'wrap'}});
     let lastJson='';
 
     const fetchSnapshot=run(async()=>{
       const out={};
-      let cfgCount=0,dailyCount=0,lvlCount=0;
-      const [cSnap,dSnap,lSnap]=await Promise.all([F.getDocs(col('config')),F.getDocs(col('daily')),F.getDocs(col('levels'))]);
+      let cfgCount=0,dailyCount=0,lvlCount=0,promoCount=0,fbCount=0;
+      const [cSnap,dSnap,lSnap,pSnap,fSnap]=await Promise.all([
+        F.getDocs(col('config')),
+        F.getDocs(col('daily')),
+        F.getDocs(col('levels')),
+        F.getDocs(col('promoCodes')),
+        F.getDocs(col('feedback'))
+      ]);
       cSnap.forEach(d=>{out['config/'+d.id]=d.data();cfgCount++});
       dSnap.forEach(d=>{out['daily/'+d.id]=d.data();dailyCount++});
       lSnap.forEach(d=>{out['levels/'+d.id]=d.data();lvlCount++});
+      pSnap.forEach(d=>{out['promoCodes/'+d.id]=d.data();promoCount++});
+      fSnap.forEach(d=>{out['feedback/'+d.id]=d.data();fbCount++});
       lastJson=JSON.stringify(out,null,2);
       stats.replaceChildren(
-        h('span',{className:'pill pill-teal',textContent:`${cfgCount} config docs`}),
-        h('span',{className:'pill pill-blue',textContent:`${dailyCount} daily docs`}),
-        h('span',{className:'pill pill-amber',textContent:`${lvlCount} level docs`}),
+        h('span',{className:'pill pill-teal',textContent:`${cfgCount} config`}),
+        h('span',{className:'pill pill-blue',textContent:`${dailyCount} daily`}),
+        h('span',{className:'pill pill-amber',textContent:`${lvlCount} levels`}),
+        h('span',{className:'pill pill-green',textContent:`${promoCount} promo`}),
+        h('span',{className:'pill pill-red',textContent:`${fbCount} feedback`}),
         h('span',{className:'pill pill-muted num',textContent:`${(lastJson.length/1024).toFixed(1)} KB`})
       );
       preview.textContent=lastJson;
@@ -2565,7 +3995,7 @@ const pages={
     box.replaceChildren(
       h('div',{className:'card'},
         h('div',{className:'card-header'},
-          h('div',{},h('h3',{className:'card-title',textContent:'Firestore Config, Daily & Levels Backup'}),h('p',{className:'card-desc',textContent:'Exports all documents in "config", "daily" and "levels" collections as formatted JSON.'})),
+          h('div',{},h('h3',{className:'card-title',textContent:'Firestore LiveOps Backup'}),h('p',{className:'card-desc',textContent:'Exports all documents in config, daily, levels, promoCodes & feedback collections as formatted JSON.'})),
           h('div',{className:'row'},
             h('button',{type:'button',className:'btn',textContent:'Load Preview',onclick:fetchSnapshot}),
             h('button',{type:'button',className:'btn',onclick:run(async()=>{const txt=lastJson||await fetchSnapshot();await navigator.clipboard?.writeText(txt);toast('JSON copied to clipboard','ok')})},svg(ICONS.copy,14),h('span',{textContent:'Copy JSON'})),
