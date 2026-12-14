@@ -828,14 +828,15 @@ const D={
   levels:{
     difficultyTable:{
       easy:{minLevel:1,maxLevel:15,cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},
-      medium:{minLevel:16,maxLevel:50,cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
-      hard:{minLevel:51,maxLevel:120,cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},
-      very_hard:{minLevel:121,maxLevel:999999,cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}
+      medium:{minLevel:16,maxLevel:50,cols:[7,24],rows:[9,26],arrows:[14,82],len:[2,6],freeTarget:.35},
+      hard:{minLevel:51,maxLevel:120,cols:[25,50],rows:[27,58],arrows:[86,222],len:[2,9],freeTarget:.25},
+      very_hard:{minLevel:121,maxLevel:999999,cols:[50,50],rows:[58,58],arrows:[226,400],len:[2,12],freeTarget:.16}
     },
     zenSizes:{small:zen(6,8,9,4,.48),medium:zen(8,10,17,6,.35),large:zen(10,13,27,8,.26)},
     shapes:['heart','circle','diamond','star','leaf','tree','house','moon','lotus','butterfly','crown','gem'],
     shapeStartLevel:14,
     shapeInterval:7,
+    shapeMaxArrows:300,
     boardsPerPlant:5,
     onboardingPreset:'gentle',
     milestoneUseShapes:true,
@@ -845,12 +846,12 @@ const D={
     bossRows:30,
     bossArrowsMin:120,
     bossArrowsMax:140,
-    bossStepCols:1,
+    bossStepCols:2,
     bossStepRows:1,
-    bossStepArrows:5,
-    bossMaxCols:34,
-    bossMaxRows:40,
-    bossMaxArrows:180,
+    bossStepArrows:20,
+    bossMaxCols:80,
+    bossMaxRows:60,
+    bossMaxArrows:800,
     obstaclesStartLevel:101,
     deepSequenceStartLevel:101,
     largeBoardZoomHint:true,
@@ -1594,10 +1595,10 @@ function buildLevelsEditor(data,def,path,onChange){
     const defT=def.difficultyTable[t]||{minLevel:1,maxLevel:999999};
     const minLvl=makeNumInput(spec.minLevel??defT.minLevel,true,`${path}.difficultyTable.${t}.minLevel`,{min:1,max:100000});
     const maxLvl=makeNumInput(spec.maxLevel??defT.maxLevel,true,`${path}.difficultyTable.${t}.maxLevel`,{min:1,max:1000000});
-    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`,4,40);
-    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`,5,48);
-    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`,3,200);
-    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`,2,18);
+    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`,4,80);
+    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`,5,80);
+    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`,3,800);
+    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`,2,20);
     const free=makeNumInput(spec.freeTarget,false,`${path}.difficultyTable.${t}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const pct=h('span',{className:'pill pill-teal',textContent:Math.round((spec.freeTarget||0)*100)+'% free'});
     free.el.addEventListener('input',()=>{pct.textContent=Math.round((Number(free.el.value)||0)*100)+'% free'});
@@ -1616,10 +1617,10 @@ function buildLevelsEditor(data,def,path,onChange){
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Max Level'}),maxLvl.el)
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–40)'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–48)'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–200)'}),arrows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–18)'}),len.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–80)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–80)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–800)'}),arrows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–20)'}),len.el)
       ),
       h('div',{className:'field',style:{marginTop:'10px'}},h('label',{className:'field-label',textContent:'Free Target Ratio (0.08 – 0.80)'}),free.el)
     );
@@ -1628,10 +1629,10 @@ function buildLevelsEditor(data,def,path,onChange){
   const zenG={};
   const zenCards=Object.keys(data.zenSizes||{}).map(sz=>{
     const z=data.zenSizes[sz];
-    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:4,max:40});
-    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:5,max:48});
-    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:3,max:200});
-    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`,2,18);
+    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:4,max:80});
+    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:5,max:80});
+    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:3,max:800});
+    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`,2,20);
     const free=makeNumInput(z.freeTarget,false,`${path}.zenSizes.${sz}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const summary=h('span',{className:'pill pill-muted',textContent:`${z.cols}×${z.rows} • ${z.arrows} arrows`});
     const syncSum=()=>{summary.textContent=`${cols.el.value||0}×${rows.el.value||0} • ${arrows.el.value||0} arrows`};
@@ -1643,12 +1644,12 @@ function buildLevelsEditor(data,def,path,onChange){
         summary
       ),
       h('div',{className:'grid cols-3',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–40)'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–48)'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–200)'}),arrows.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–80)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–80)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–800)'}),arrows.el)
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px',marginTop:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–18)'}),len.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–20)'}),len.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Free Target (0.08–0.80)'}),free.el)
       )
     );
@@ -1663,6 +1664,7 @@ function buildLevelsEditor(data,def,path,onChange){
   presetSel.value=data.onboardingPreset||'gentle';
   const shapeStartN=makeNumInput(data.shapeStartLevel??14,true,path+'.shapeStartLevel',{min:1,max:1000});
   const shapeIntN=makeNumInput(data.shapeInterval??7,true,path+'.shapeInterval',{min:1,max:100});
+  const shapeMaxArrN=makeNumInput(data.shapeMaxArrows??300,true,path+'.shapeMaxArrows',{min:10,max:800});
   const boardsPlantN=makeNumInput(data.boardsPerPlant??5,true,path+'.boardsPerPlant',{min:1,max:100});
   const obStartN=makeNumInput(data.obstaclesStartLevel??101,true,path+'.obstaclesStartLevel',{min:0,max:10000});
   const deepStartN=makeNumInput(data.deepSequenceStartLevel??101,true,path+'.deepSequenceStartLevel',{min:0,max:10000});
@@ -1671,18 +1673,18 @@ function buildLevelsEditor(data,def,path,onChange){
   const tapAssistSw=makeSwitch(data.adaptiveTapAssist!==false,'Adaptive Tap Assist','Slightly widen arrow tap tolerance on dense high-level grids.');
 
   // Progressive Mega Boss Scaling
-  const bossSw=makeSwitch(data.bossEnabled!==false,'Enable Progressive Mega Boss Levels','Spawn giant challenge boards every N levels with +1 grid & +5 arrow scaling.');
+  const bossSw=makeSwitch(data.bossEnabled!==false,'Enable Progressive Mega Boss Levels','Spawn giant challenge boards every N levels scaling up to 80×60 and 800 arrows.');
   const bossIntN=makeNumInput(data.bossInterval??25,true,path+'.bossInterval',{min:5,max:200});
-  const bossColsN=makeNumInput(data.bossCols??24,true,path+'.bossCols',{min:10,max:40});
-  const bossRowsN=makeNumInput(data.bossRows??30,true,path+'.bossRows',{min:12,max:48});
-  const bossArrMinN=makeNumInput(data.bossArrowsMin??120,true,path+'.bossArrowsMin',{min:20,max:200});
-  const bossArrMaxN=makeNumInput(data.bossArrowsMax??140,true,path+'.bossArrowsMax',{min:20,max:200});
-  const bossStepColsN=makeNumInput(data.bossStepCols??1,true,path+'.bossStepCols',{min:0,max:5});
-  const bossStepRowsN=makeNumInput(data.bossStepRows??1,true,path+'.bossStepRows',{min:0,max:5});
-  const bossStepArrN=makeNumInput(data.bossStepArrows??5,true,path+'.bossStepArrows',{min:0,max:25});
-  const bossMaxColsN=makeNumInput(data.bossMaxCols??34,true,path+'.bossMaxCols',{min:10,max:40});
-  const bossMaxRowsN=makeNumInput(data.bossMaxRows??40,true,path+'.bossMaxRows',{min:12,max:48});
-  const bossMaxArrN=makeNumInput(data.bossMaxArrows??180,true,path+'.bossMaxArrows',{min:20,max:200});
+  const bossColsN=makeNumInput(data.bossCols??24,true,path+'.bossCols',{min:10,max:80});
+  const bossRowsN=makeNumInput(data.bossRows??30,true,path+'.bossRows',{min:12,max:80});
+  const bossArrMinN=makeNumInput(data.bossArrowsMin??120,true,path+'.bossArrowsMin',{min:20,max:800});
+  const bossArrMaxN=makeNumInput(data.bossArrowsMax??140,true,path+'.bossArrowsMax',{min:20,max:800});
+  const bossStepColsN=makeNumInput(data.bossStepCols??2,true,path+'.bossStepCols',{min:0,max:10});
+  const bossStepRowsN=makeNumInput(data.bossStepRows??1,true,path+'.bossStepRows',{min:0,max:10});
+  const bossStepArrN=makeNumInput(data.bossStepArrows??20,true,path+'.bossStepArrows',{min:0,max:50});
+  const bossMaxColsN=makeNumInput(data.bossMaxCols??80,true,path+'.bossMaxCols',{min:10,max:80});
+  const bossMaxRowsN=makeNumInput(data.bossMaxRows??60,true,path+'.bossMaxRows',{min:12,max:80});
+  const bossMaxArrN=makeNumInput(data.bossMaxArrows??800,true,path+'.bossMaxArrows',{min:20,max:800});
 
   const bossPreviewRow=h('div',{className:'row',style:{gap:'8px',marginTop:'10px'}});
   const syncBossPreview=()=>{
@@ -1695,7 +1697,7 @@ function buildLevelsEditor(data,def,path,onChange){
     const bc=Number(bossColsN.el.value)||24, br=Number(bossRowsN.el.value)||30;
     const bam=Number(bossArrMinN.el.value)||120, bax=Number(bossArrMaxN.el.value)||140;
     const sc=Number(bossStepColsN.el.value)||0, sr=Number(bossStepRowsN.el.value)||0, sa=Number(bossStepArrN.el.value)||0;
-    const mc=Number(bossMaxColsN.el.value)||34, mr=Number(bossMaxRowsN.el.value)||40, ma=Number(bossMaxArrN.el.value)||180;
+    const mc=Number(bossMaxColsN.el.value)||80, mr=Number(bossMaxRowsN.el.value)||60, ma=Number(bossMaxArrN.el.value)||800;
     const chips=[0,1,2,3].map(idx=>{
       const lvl=(idx+1)*iv;
       const c=Math.min(mc,bc+idx*sc), r=Math.min(mr,br+idx*sr);
@@ -1725,7 +1727,7 @@ function buildLevelsEditor(data,def,path,onChange){
   };
   renderShapes();
 
-  const handled=['difficultyTable','zenSizes','shapes','shapeStartLevel','shapeInterval','boardsPerPlant','onboardingPreset','milestoneUseShapes','bossEnabled','bossInterval','bossCols','bossRows','bossArrowsMin','bossArrowsMax','bossStepCols','bossStepRows','bossStepArrows','bossMaxCols','bossMaxRows','bossMaxArrows','obstaclesStartLevel','deepSequenceStartLevel','largeBoardZoomHint','adaptiveTapAssist'];
+  const handled=['difficultyTable','zenSizes','shapes','shapeStartLevel','shapeInterval','shapeMaxArrows','boardsPerPlant','onboardingPreset','milestoneUseShapes','bossEnabled','bossInterval','bossCols','bossRows','bossArrowsMin','bossArrowsMax','bossStepCols','bossStepRows','bossStepArrows','bossMaxCols','bossMaxRows','bossMaxArrows','obstaclesStartLevel','deepSequenceStartLevel','largeBoardZoomHint','adaptiveTapAssist'];
   const extra=buildExtraFieldsBlock(data,handled,path,def);
 
   const root=h('div',{className:'stack'},
@@ -1735,6 +1737,7 @@ function buildLevelsEditor(data,def,path,onChange){
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Onboarding Preset (L4–10)'}),presetSel),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Shape Start Level'}),shapeStartN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Shape Interval (Levels)'}),shapeIntN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Shape Max Arrows (10–800)'}),shapeMaxArrN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Boards Per Garden Plant'}),boardsPlantN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Stone Obstacles Start (0=Off)'}),obStartN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Deep Sequence Start (0=Off)'}),deepStartN.el)
@@ -1742,12 +1745,12 @@ function buildLevelsEditor(data,def,path,onChange){
       h('div',{className:'grid cols-3',style:{gap:'10px'}},milestoneShapeSw.el,zoomHintSw.el,tapAssistSw.el)
     ),
     h('div',{className:'card'},
-      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Progressive Mega Boss Levels'}),h('p',{className:'card-desc',textContent:'Giant boards every N levels (e.g. 24×30 → 25×31 → 26×32, +5 arrows each boss).'}))),
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Progressive Mega Boss Levels'}),h('p',{className:'card-desc',textContent:'Giant boards every N levels scaling up to 80×60 and 800 max arrows.'}))),
       bossSw.el,
       h('div',{className:'grid cols-4',style:{gap:'10px',marginTop:'12px'}},
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Boss Interval'}),bossIntN.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Cols (10–40)'}),bossColsN.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Rows (12–48)'}),bossRowsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Cols (10–80)'}),bossColsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Rows (12–80)'}),bossRowsN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Step Cols (+N)'}),bossStepColsN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Step Rows (+N)'}),bossStepRowsN.el),
         h('div',{className:'field'},h('label',{className:'field-label',textContent:'Start Arrows Min'}),bossArrMinN.el),
@@ -1795,6 +1798,7 @@ function buildLevelsEditor(data,def,path,onChange){
         shapes:[...shapes],
         shapeStartLevel:shapeStartN.get(),
         shapeInterval:shapeIntN.get(),
+        shapeMaxArrows:shapeMaxArrN.get(),
         boardsPerPlant:boardsPlantN.get(),
         onboardingPreset:presetSel.value,
         milestoneUseShapes:milestoneShapeSw.get(),
@@ -2988,8 +2992,8 @@ const pages={
       const rawData=existing?.data&&typeof existing.data==='object'?existing.data:{};
 
       const st={
-        cols:Math.max(4,Math.min(40,Math.round(Number(rawData.cols)||7))),
-        rows:Math.max(5,Math.min(48,Math.round(Number(rawData.rows)||9))),
+        cols:Math.max(4,Math.min(80,Math.round(Number(rawData.cols)||7))),
+        rows:Math.max(5,Math.min(80,Math.round(Number(rawData.rows)||9))),
         shape:VB_SHAPES.includes(rawData.shape)?rawData.shape:'',
         mask:[],
         obstacles:[],
@@ -3013,8 +3017,8 @@ const pages={
       };
 
       const initFromRaw=(src)=>{
-        st.cols=Math.max(4,Math.min(40,Math.round(Number(src.cols)||7)));
-        st.rows=Math.max(5,Math.min(48,Math.round(Number(src.rows)||9)));
+        st.cols=Math.max(4,Math.min(80,Math.round(Number(src.cols)||7)));
+        st.rows=Math.max(5,Math.min(80,Math.round(Number(src.rows)||9)));
         st.shape=VB_SHAPES.includes(src.shape)?src.shape:'';
         st.mask=vbCreateShapeMask(st.shape||null,st.cols,st.rows);
         if(Array.isArray(src.mask)&&src.mask.length===st.rows){
@@ -3061,8 +3065,8 @@ const pages={
       const bossSw=makeSwitch(!!rawData.isBoss,'Mega Boss Badge','Tag this custom level with MEGA BOSS ribbon.');
       const bumpVerCheck=h('input',{type:'checkbox',checked:true,style:{width:'16px',height:'16px',accentColor:'var(--teal)',cursor:'pointer'}});
 
-      const colsIn=h('input',{type:'number',className:'input num',min:4,max:40,value:st.cols,style:{width:'74px'}});
-      const rowsIn=h('input',{type:'number',className:'input num',min:5,max:48,value:st.rows,style:{width:'74px'}});
+      const colsIn=h('input',{type:'number',className:'input num',min:4,max:80,value:st.cols,style:{width:'74px'}});
+      const rowsIn=h('input',{type:'number',className:'input num',min:5,max:80,value:st.rows,style:{width:'74px'}});
       const shapeSel=h('select',{className:'select',style:{width:'auto',minWidth:'130px'}},
         h('option',{value:'',textContent:'Rectangle (None)'}),
         ...VB_SHAPES.map(sh=>h('option',{value:sh,textContent:sh[0].toUpperCase()+sh.slice(1)}))
@@ -3436,8 +3440,8 @@ const pages={
       renderTools();
 
       const applySizeBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Apply Size',onclick:()=>{
-        const nc=Math.max(4,Math.min(40,Math.round(Number(colsIn.value)||7)));
-        const nr=Math.max(5,Math.min(48,Math.round(Number(rowsIn.value)||9)));
+        const nc=Math.max(4,Math.min(80,Math.round(Number(colsIn.value)||7)));
+        const nr=Math.max(5,Math.min(80,Math.round(Number(rowsIn.value)||9)));
         colsIn.value=nc;rowsIn.value=nr;
         st.cols=nc;st.rows=nr;st.mask=vbCreateShapeMask(st.shape||null,nc,nr);
         st.obstacles=st.obstacles.filter(o=>o.c<nc&&o.r<nr&&st.mask[o.r][o.c]);
@@ -3455,7 +3459,7 @@ const pages={
 
       const autoGenBtn=h('button',{type:'button',className:'btn btn-sm',onclick:()=>{
         const playable=st.mask.flat().filter(Boolean).length;
-        const target=Math.max(3,Math.min(200,Math.round((playable-st.obstacles.length)*0.55)));
+        const target=Math.max(3,Math.min(800,Math.round((playable-st.obstacles.length)*0.55)));
         const gen=vbAutoGenerate(st.cols,st.rows,st.mask,st.obstacles,target);
         if(!gen)return toast('Could not auto-fit solvable arrows — try larger grid or fewer stones','err');
         st.arrows=gen;st.selectedIdx=-1;
