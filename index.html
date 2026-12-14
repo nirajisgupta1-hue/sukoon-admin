@@ -1,187 +1,2538 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Sukoon Arrows Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sukoon Arrows — LiveOps Admin Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231F9E93'/%3E%3Cpath d='M16 32h28M34 20l12 12-12 12' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#eef8f7;--card:#fff;--ink:#132a41;--line:#cfe3e0;--teal:#1d8f80;--red:#b3364b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d24;--card:#172a33;--ink:#e4f2f0;--line:#2c4650;--teal:#2aa795;--red:#d9566c}}
-body{margin:0 auto;max-width:760px;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-h1{font-size:22px}nav{display:flex;flex-wrap:wrap;gap:6px}
-button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
-button{cursor:pointer}button.main,button.on{background:var(--teal);color:#fff}button.bad{color:var(--red)}
-fieldset,.card{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:10px;overflow-wrap:anywhere}
-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}
-input[type=checkbox]{width:22px;height:22px}
-#toast{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;background:var(--ink);color:var(--bg);padding:10px;border-radius:8px}
-#toast:empty{display:none}
+:root{
+  --bg:#F2F6F6;
+  --bg-accent:radial-gradient(circle at 12% 0%,rgba(31,158,147,.10) 0%,transparent 48%),radial-gradient(circle at 90% 100%,rgba(244,182,63,.10) 0%,transparent 42%);
+  --surface:#FFFFFF;
+  --surface-alt:#F7FAFA;
+  --surface-hover:#EEF5F4;
+  --ink:#132A41;
+  --muted:#5B748C;
+  --line:#D8E6E4;
+  --line-strong:#BDD3D0;
+  --teal:#1A9489;
+  --teal-hover:#147B72;
+  --teal-soft:rgba(26,148,137,.12);
+  --gold:#E5A124;
+  --gold-soft:rgba(244,182,63,.16);
+  --red:#D6455D;
+  --red-soft:rgba(214,69,93,.12);
+  --green:#1B9E62;
+  --green-soft:rgba(27,158,98,.13);
+  --blue:#2978C9;
+  --blue-soft:rgba(41,120,201,.12);
+  --shadow-sm:0 1px 2px rgba(15,35,55,.05),0 2px 6px rgba(15,35,55,.04);
+  --shadow-md:0 8px 24px rgba(15,35,55,.08),0 2px 6px rgba(15,35,55,.04);
+  --shadow-lg:0 20px 50px rgba(15,35,55,.18);
+  --radius-sm:10px;
+  --radius-md:14px;
+  --radius-lg:18px;
+  --sidebar-w:268px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B131C;
+  --bg-accent:radial-gradient(circle at 14% 0%,rgba(43,192,180,.12) 0%,transparent 46%),radial-gradient(circle at 92% 100%,rgba(244,182,63,.08) 0%,transparent 40%);
+  --surface:#121E2B;
+  --surface-alt:#172636;
+  --surface-hover:#1C2E41;
+  --ink:#E7F2F5;
+  --muted:#8DA8BF;
+  --line:#213447;
+  --line-strong:#2E465E;
+  --teal:#2BC0B4;
+  --teal-hover:#3AD0C4;
+  --teal-soft:rgba(43,192,180,.14);
+  --gold:#F4B63F;
+  --gold-soft:rgba(244,182,63,.15);
+  --red:#F06B80;
+  --red-soft:rgba(240,107,128,.15);
+  --green:#34D38B;
+  --green-soft:rgba(52,211,139,.14);
+  --blue:#58A6FF;
+  --blue-soft:rgba(88,166,255,.15);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.2);
+  --shadow-md:0 10px 28px rgba(0,0,0,.35);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  background-image:var(--bg-accent);
+  background-attachment:fixed;
+  color:var(--ink);
+  font:14px/1.55 var(--font);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+.hidden{display:none!important}
+.mono{font-family:var(--mono);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Auth View */
+#auth-view{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.auth-card{
+  width:100%;
+  max-width:430px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:36px 32px;
+  box-shadow:var(--shadow-lg);
+  text-align:center;
+}
+.auth-logo{
+  width:68px;height:68px;
+  margin:0 auto 18px;
+  border-radius:20px;
+  background:linear-gradient(135deg,var(--teal),#14707C);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+  box-shadow:0 10px 24px rgba(26,148,137,.28);
+}
+.auth-card h1{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.auth-card p{margin:0 0 22px;color:var(--muted);font-size:14px}
+.auth-meta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:99px;
+  background:var(--surface-alt);border:1px solid var(--line);
+  font-size:12px;color:var(--muted);margin-bottom:24px;
+}
+.auth-error{
+  margin-top:16px;padding:12px 14px;border-radius:12px;
+  background:var(--red-soft);color:var(--red);
+  font-size:13px;font-weight:600;text-align:left;
+}
+.btn-google{
+  width:100%;height:48px;border-radius:14px;
+  background:var(--ink);color:var(--surface);
+  font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .12s ease,opacity .15s ease,box-shadow .15s ease;
+  box-shadow:var(--shadow-sm);
+}
+.btn-google:hover{opacity:.92;transform:translateY(-1px)}
+.btn-google:active{transform:translateY(0)}
+
+/* App Shell */
+#app-shell{display:flex;min-height:100vh}
+.sidebar-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(9,17,26,.55);backdrop-filter:blur(3px);
+  z-index:40;
+}
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  z-index:50;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.brand-bar{
+  padding:18px 18px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-bottom:1px solid var(--line);
+}
+.brand-left{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),#136F78);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(26,148,137,.25);
+}
+.brand-title{font-weight:800;font-size:15px;letter-spacing:-.01em;line-height:1.2}
+.brand-sub{font-size:11.5px;color:var(--muted);font-weight:600}
+
+.quick-jump-btn{
+  margin:12px 14px 6px;
+  padding:9px 12px;border-radius:11px;
+  background:var(--surface-alt);border:1px solid var(--line);
+  color:var(--muted);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.quick-jump-btn:hover{border-color:var(--teal);color:var(--ink);background:var(--surface-hover)}
+.kbd{
+  font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--line);color:var(--muted);
+}
+
+.nav-scroll{flex:1;overflow-y:auto;padding:8px 10px 16px}
+.nav-group{margin-bottom:14px}
+.nav-group-label{
+  padding:4px 10px 6px;
+  font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);
+}
+.nav-item{
+  width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;margin:2px 0;border-radius:11px;
+  font-size:13.5px;font-weight:600;color:var(--muted);
+  transition:background .12s,color .12s;
+  text-align:left;
+}
+.nav-item:hover{background:var(--surface-hover);color:var(--ink)}
+.nav-item.active{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.nav-item-main{display:flex;align-items:center;gap:10px;min-width:0}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.nav-dot{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+}
+.nav-dot.live{background:var(--green)}
+.nav-dot.warn{background:var(--gold)}
+.nav-dot.off{background:var(--red)}
+
+.sidebar-footer{
+  padding:12px 14px;border-top:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;
+}
+.user-box{
+  display:flex;align-items:center;gap:10px;
+  padding:8px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--line);
+}
+.user-avatar{
+  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  background:var(--teal-soft);color:var(--teal);
+  font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.user-avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{min-width:0;flex:1}
+.user-name{font-size:12.5px;font-weight:700;line-height:1.2}
+.user-email{font-size:11px;color:var(--muted)}
+.footer-actions{display:flex;gap:8px}
+
+/* Main Content Area */
+.main-wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mobile-menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);align-items:center;justify-content:center}
+.page-heading{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.page-sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.main-content{
+  width:100%;max-width:1180px;
+  margin:0 auto;padding:24px 28px 96px;
+}
+
+/* Common UI Components */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:38px;padding:0 15px;border-radius:10px;
+  font-size:13px;font-weight:700;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  transition:transform .1s,background .15s,border-color .15s,box-shadow .15s;
+  white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--surface-hover);border-color:var(--line-strong)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn svg{width:15px;height:15px;flex-shrink:0}
+.btn-sm{height:32px;padding:0 11px;font-size:12px;border-radius:8px}
+.btn-icon{width:36px;padding:0}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(26,148,137,.22)}
+.btn-primary:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover)}
+.btn-danger{background:var(--red-soft);border-color:transparent;color:var(--red)}
+.btn-danger:hover:not(:disabled){background:var(--red);color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn-ghost:hover:not(:disabled){background:var(--surface-hover);color:var(--ink)}
+
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:99px;
+  font-size:11.5px;font-weight:700;
+  border:1px solid transparent;white-space:nowrap;
+}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill-green{background:var(--green-soft);color:var(--green)}
+.pill-amber{background:var(--gold-soft);color:var(--gold)}
+.pill-red{background:var(--red-soft);color:var(--red)}
+.pill-blue{background:var(--blue-soft);color:var(--blue)}
+.pill-teal{background:var(--teal-soft);color:var(--teal)}
+.pill-muted{background:var(--surface-alt);color:var(--muted);border-color:var(--line)}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow-sm);
+}
+.card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  margin-bottom:16px;
+}
+.card-title{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.card-desc{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+
+.grid{display:grid;gap:16px}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Inputs & Switches */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field-hint{font-size:11.5px;color:var(--muted);font-weight:500}
+.input,.select,.textarea{
+  width:100%;
+  background:var(--surface-alt);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:13.5px;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.input:focus,.select:focus,.textarea:focus{
+  outline:none;border-color:var(--teal);background:var(--surface);
+  box-shadow:0 0 0 3px var(--teal-soft);
+}
+.textarea{min-height:88px;resize:vertical;line-height:1.45}
+
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 14px;border-radius:12px;
+  background:var(--surface-alt);border:1px solid var(--line);
+  cursor:pointer;
+}
+.switch-row:hover{border-color:var(--line-strong)}
+.switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch-track{
+  position:absolute;inset:0;border-radius:99px;
+  background:var(--line-strong);transition:background .18s ease;
+}
+.switch-track::after{
+  content:"";position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.switch input:checked + .switch-track{background:var(--teal)}
+.switch input:checked + .switch-track::after{transform:translateX(20px)}
+.switch input:focus-visible + .switch-track{box-shadow:0 0 0 3px var(--teal-soft)}
+
+/* KPI Cards */
+.kpi-card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;gap:10px;
+}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.kpi-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+.kpi-value{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi-foot{font-size:12px;color:var(--muted)}
+
+/* Alerts & Banners */
+.banner{
+  padding:14px 16px;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.banner-warn{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 35%,transparent)}
+.banner-danger{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.banner-teal{background:var(--teal-soft);border-color:color-mix(in srgb,var(--teal) 35%,transparent)}
+
+/* Sub-tabs */
+.tabs{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding:5px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  width:fit-content;max-width:100%;
+}
+.tab-btn{
+  padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted);
+  transition:background .12s,color .12s;
+}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{background:var(--teal);color:#fff}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  text-align:left;padding:11px 14px;font-size:11.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+  background:var(--surface-alt);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.clickable:hover td{background:var(--surface-hover);cursor:pointer}
+
+/* Swatches & Previews */
+.swatch-strip{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;
+  border-radius:10px;border:1px solid var(--line);
+}
+.dot-c{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+
+.shape-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.shape-chip{
+  display:flex;align-items:center;gap:9px;padding:10px 12px;
+  border-radius:12px;border:1.5px solid var(--line);background:var(--surface-alt);
+  font-weight:700;font-size:13px;transition:all .14s;text-align:left;
+}
+.shape-chip.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.shape-chip:hover{border-color:var(--line-strong)}
+
+/* Phone Preview Card */
+.phone-preview{
+  border-radius:24px;border:4px solid var(--line-strong);
+  background:linear-gradient(180deg,#EAF3F2,#DCEAE8);
+  color:#1E3A56;padding:22px 18px;
+  box-shadow:var(--shadow-md);max-width:340px;margin:0 auto;
+}
+:root[data-theme="dark"] .phone-preview.night{
+  background:linear-gradient(180deg,#14233A,#0F1B2E);color:#E8F1F5;
+}
+.phone-modal{
+  background:#fff;color:#1E3A56;border-radius:18px;padding:18px;
+  border:1px solid #D3E5E3;box-shadow:0 8px 24px rgba(19,42,65,.12);
+}
+
+/* Calendar Strip for Daily */
+.cal-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-day{
+  padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:all .14s;
+}
+.cal-day:hover{border-color:var(--teal);transform:translateY(-1px)}
+.cal-day.selected{border-color:var(--teal);background:var(--teal-soft)}
+.cal-dow{font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.cal-num{font-size:17px;font-weight:800}
+
+/* Sticky Save Bar */
+.dirty-bar{
+  position:fixed;bottom:18px;left:calc(var(--sidebar-w) + 28px);right:28px;
+  max-width:1124px;margin:0 auto;
+  background:var(--ink);color:var(--surface);
+  border-radius:16px;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  box-shadow:var(--shadow-lg);z-index:35;
+  animation:slideUp .18s ease;
+}
+.dirty-bar .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff}
+.dirty-bar .btn:hover{background:rgba(255,255,255,.2)}
+.dirty-bar .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Modal System */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(8,16,24,.58);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.modal-card{
+  width:100%;max-width:540px;max-height:86vh;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;overflow:hidden;
+  animation:popIn .16s ease;
+}
+@keyframes popIn{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h3{margin:0;font-size:16.5px;font-weight:800}
+.modal-body{padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--surface-alt)}
+.diff-list{display:flex;flex-direction:column;gap:8px}
+.diff-row{
+  padding:9px 11px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--line);
+  font-size:12.5px;display:flex;flex-direction:column;gap:4px;
+}
+.diff-vals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.diff-old{padding:2px 6px;border-radius:6px;background:var(--red-soft);color:var(--red);text-decoration:line-through}
+.diff-new{padding:2px 6px;border-radius:6px;background:var(--green-soft);color:var(--green)}
+
+/* Toast Stack */
+#toast-stack{
+  position:fixed;top:18px;right:20px;z-index:100;
+  display:flex;flex-direction:column;gap:8px;max-width:380px;width:calc(100% - 40px);
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-left:4px solid var(--teal);
+  border-radius:12px;padding:12px 14px;
+  box-shadow:var(--shadow-lg);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  font-size:13px;font-weight:600;
+  animation:popIn .16s ease;
+}
+.toast.ok{border-left-color:var(--green)}
+.toast.err{border-left-color:var(--red)}
+.toast.warn{border-left-color:var(--gold)}
+
+/* Skeleton */
+.skeleton{
+  height:96px;border-radius:18px;
+  background:linear-gradient(90deg,var(--surface-alt) 25%,var(--surface-hover) 50%,var(--surface-alt) 75%);
+  background-size:200% 100%;animation:shimmer 1.2s infinite linear;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Players split layout */
+.split-players{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:start}
+
+@media (max-width:1024px){
+  .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split-players{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-backdrop.open{display:block}
+  .mobile-menu-btn{display:inline-flex}
+  .topbar{padding:12px 16px}
+  .main-content{padding:18px 16px 104px}
+  .dirty-bar{left:16px;right:16px}
+  .cols-2,.cols-3,.cols-4{grid-template-columns:1fr}
+  .cal-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
-<h1>Sukoon Arrows Admin</h1>
-<button id="login" class="main">Google se login karo</button>
-<nav id="nav"></nav><main id="box"></main><div id="toast" role="status"></div>
+
+<div id="toast-stack" aria-live="polite"></div>
+
+<!-- Auth Screen -->
+<div id="auth-view">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+    </div>
+    <h1>Sukoon Arrows Studio</h1>
+    <p>LiveOps, economy, daily puzzles, ads &amp; player moderation console.</p>
+    <div class="auth-meta">
+      <span class="pill-dot" style="color:var(--teal)"></span>
+      <span class="mono">gen-lang-client-0479807544</span>
+    </div>
+    <button id="login-btn" class="btn-google" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+      <span>Sign in with Google</span>
+    </button>
+    <div id="auth-error" class="auth-error hidden"></div>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div id="app-shell" class="hidden">
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand-bar">
+      <div class="brand-left">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="brand-title">Sukoon Arrows</div>
+          <div class="brand-sub" id="env-badge">Admin Studio</div>
+        </div>
+      </div>
+      <span id="live-pill" class="pill pill-green"><span class="pill-dot"></span>Live</span>
+    </div>
+
+    <button id="quick-jump" class="quick-jump-btn" type="button">
+      <span class="row" style="gap:7px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Quick jump / UID</span>
+      </span>
+      <span class="kbd">Ctrl K</span>
+    </button>
+
+    <nav id="nav" class="nav-scroll" aria-label="Admin Navigation"></nav>
+
+    <div class="sidebar-footer">
+      <div class="user-box">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name truncate" id="user-name">Admin</div>
+          <div class="user-email truncate" id="user-email">verified</div>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button id="theme-toggle" class="btn btn-sm" style="flex:1" type="button"></button>
+        <button id="logout-btn" class="btn btn-sm btn-danger" type="button">Logout</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div style="min-width:0">
+          <h2 id="page-title" class="page-heading">Dashboard</h2>
+          <p id="page-sub" class="page-sub truncate">Live overview of Sukoon Arrows</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="doc-badge" class="pill pill-muted hidden"></span>
+        <button id="refresh-btn" class="btn btn-sm" type="button" title="Reload current section">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="box" class="main-content"></main>
+  </div>
+</div>
+
+<div id="dirty-bar" class="dirty-bar hidden"></div>
+<div id="modal-root" class="modal-backdrop hidden"></div>
+
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/12.4.0/firebase-';
 const {initializeApp}=await import(V+'app.js');
 const A=await import(V+'auth.js');
 const F=await import(V+'firestore.js');
-const app=initializeApp({apiKey:"AIzaSyC3ZIAGaqHRNlXV9I_wpWv9W51ndOD4Y00",authDomain:"gen-lang-client-0479807544.firebaseapp.com",projectId:"gen-lang-client-0479807544",storageBucket:"gen-lang-client-0479807544.firebasestorage.app",messagingSenderId:"524092978734",appId:"1:524092978734:web:14268c8b75914c46a911bf"});
-const auth=A.getAuth(app), db=F.getFirestore(app,'ai-studio-android-sukoonar-9f1a2802-1fa9-441f-938c-ccccc75a998a');
+
+const app=initializeApp({
+  apiKey:"AIzaSyC3ZIAGaqHRNlXV9I_wpWv9W51ndOD4Y00",
+  authDomain:"gen-lang-client-0479807544.firebaseapp.com",
+  projectId:"gen-lang-client-0479807544",
+  storageBucket:"gen-lang-client-0479807544.firebasestorage.app",
+  messagingSenderId:"524092978734",
+  appId:"1:524092978734:web:14268c8b75914c46a911bf"
+});
+const auth=A.getAuth(app);
+const db=F.getFirestore(app,'ai-studio-android-sukoonar-9f1a2802-1fa9-441f-938c-ccccc75a998a');
+
 const $=id=>document.getElementById(id);
-const h=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
-let timer;
-const toast=m=>{$('toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',5000)};
-const run=fn=>async()=>{try{await fn()}catch(e){toast(e.code==='permission-denied'?'Firebase rules ne roka. Value ki range check karo.':e.message)}};
-const btn=(text,fn,cls='')=>h('button',{textContent:text,className:cls,onclick:run(fn)});
-const col=(...p)=>F.collection(db,...p), ref=p=>F.doc(db,...p.split('/'));
+const h=(tag,props={},...kids)=>{
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){
+    if(k==='style'&&typeof v==='object')Object.assign(e.style,v);
+    else if(k==='dataset'&&typeof v==='object')Object.assign(e.dataset,v);
+    else if(k.startsWith('on')&&typeof v==='function')e[k]=v;
+    else if(v!==undefined&&v!==null)e[k]=v;
+  }
+  e.append(...kids.filter(x=>x!==undefined&&x!==null));
+  return e;
+};
+const svg=(d,size=16)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  el.setAttribute('width',size);el.setAttribute('height',size);
+  el.setAttribute('viewBox','0 0 24 24');el.setAttribute('fill','none');
+  el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','2.1');
+  el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+  el.innerHTML=d;
+  return el;
+};
+
+const ICONS={
+  dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  app:'<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/>',
+  economy:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.4-2.5 1.5-2.5.6-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/>',
+  ads:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="m10 9 5 3-5 3V9z"/>',
+  features:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  shop:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  levels:'<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  announcement:'<path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  daily:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  players:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  logs:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+  backup:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  up:'<path d="m18 15-6-6-6 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  close:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+
+const SHAPE_ICONS={
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  circle:'<circle cx="12" cy="12" r="9"/>',
+  diamond:'<path d="M12 2 22 12 12 22 2 12Z"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  tree:'<path d="m12 3-5 7h3l-4 6h12l-4-6h3L12 3Z"/><path d="M12 16v5"/>',
+  house:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21V12h6v9"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+};
+
+const THEME_META={
+  mist:{name:'Mist',colors:['#EAF3F2','#1F9E93','#F4B63F','#1E3A56']},
+  mint:{name:'Mint Garden',colors:['#E8F5EE','#2D936C','#F4B63F','#1B4332']},
+  ocean:{name:'Ocean',colors:['#E8F2FA','#2382C7','#F4B63F','#173753']},
+  sakura:{name:'Sakura',colors:['#FCF0F4','#D65780','#F4B63F','#4F2337']},
+  lavender:{name:'Lavender',colors:['#F1EEFA','#7A5BA6','#F4B63F','#322554']},
+  night:{name:'Night',colors:['#14233A','#2BC0B4','#F4B63F','#E8F1F5']}
+};
+const SKIN_META={
+  classic:{name:'Classic',desc:'Soft solid flow',style:'background:linear-gradient(90deg,#1F9E93,#2F5D8C)'},
+  ribbon:{name:'Ribbon',desc:'Silky gradient sheen',style:'background:linear-gradient(90deg,#7A5BA6,#C9557E,#F4B63F)'},
+  neon:{name:'Neon',desc:'Gentle luminous glow',style:'background:linear-gradient(90deg,#2BC0B4,#4CC9F0);box-shadow:0 0 10px rgba(43,192,180,.6)'},
+  candy:{name:'Candy',desc:'Playful pastel stripes',style:'background:repeating-linear-gradient(45deg,#EF6F6C,#EF6F6C 6px,#F4B63F 6px,#F4B63F 12px)'}
+};
+const ACH_META={
+  first_clear:'First Clear',five_clears:'5 Boards Cleared',twenty_five:'25 Boards Cleared',
+  hundred:'100 Boards Master',perfect_five:'5 Perfect (3-Star) Clears',zen_five:'5 Zen Boards',
+  daily_three:'3-Day Daily Streak',garden_three:'3 Garden Plants',arrows_hundred:'100+ Arrows Released',collector:'Shop Collector'
+};
+const FEATURE_META={
+  zen:{title:'Zen Mode',desc:'Stress-free endless boards with no hearts or fail penalty.'},
+  daily:{title:'Daily Challenge',desc:'Calendar-seeded puzzle board with streak tracking.'},
+  freePlay:{title:'Free Play',desc:'Pick Easy, Medium, Hard or Very Hard anytime.'},
+  garden:{title:'My Garden',desc:'Unlock new calm flowers and trees as you clear boards.'},
+  shop:{title:'Themes & Skins Shop',desc:'Buy calm visual themes and arrow styles with coins.'},
+  awards:{title:'Achievements & Awards',desc:'Milestone goals and coin rewards for players.'}
+};
+
+// Toast Manager
+function toast(msg,type='info'){
+  const stack=$('toast-stack');
+  const t=h('div',{className:'toast '+type},
+    h('span',{textContent:msg}),
+    h('button',{type:'button',className:'btn-ghost',onclick:()=>t.remove(),style:{padding:'2px'}},svg(ICONS.close,14))
+  );
+  stack.append(t);
+  setTimeout(()=>{if(t.isConnected)t.remove()},5000);
+}
+
+const run=fn=>async(...args)=>{
+  try{return await fn(...args)}
+  catch(e){
+    const msg=e?.code==='permission-denied'?'Firebase rules ne roka. Value ki range ya admin permission check karo.':(e?.message||String(e));
+    toast(msg,'err');
+    throw e;
+  }
+};
+
+const col=(...p)=>F.collection(db,...p);
+const ref=p=>F.doc(db,...p.split('/'));
 const log=(action,extra={})=>F.addDoc(col('adminLogs'),{action,...extra,time:F.serverTimestamp()});
 
 const item=(ids)=>ids.map((id,i)=>({id,enabled:true,order:i+1}));
 const zen=(cols,rows,arrows,max,freeTarget)=>({cols,rows,arrows,len:[2,max],freeTarget});
+
 const D={
-app:{maintenanceMode:false,maintenanceMessage:'We are taking a quiet moment to tune things. Please check back soon.',minVersionCode:1,updateUrl:'',contentVersion:1},
-economy:{startingCoins:50,startingHints:3,startingErasers:1,maxHearts:3,keepGoingHearts:2,
- COIN_PRICES:{keepGoing:80,hint:40,eraser:100},REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5},
- DAILY_REWARDS:[20,30,40,50,60,80,150].map((coins,i)=>({day:i+1,coins,hints:i===6?1:0})),
- themePrices:{mist:0,mint:120,ocean:180,sakura:220,lavender:260,night:300},arrowSkinPrices:{classic:0,ribbon:150,neon:250,candy:320},
- achievementRewards:{first_clear:25,five_clears:40,twenty_five:80,hundred:200,perfect_five:60,zen_five:50,daily_three:75,garden_three:60,arrows_hundred:70,collector:90}},
-ads:{adsEnabled:true,bannerOn:true,interstitialOn:true,rewardedOn:true,interstitialEvery:3,interstitialMinGapSec:90,firstInterstitialLevel:3},
-features:{zen:true,daily:true,freePlay:true,garden:true,shop:true,awards:true},
-shop:{themes:item(['mist','mint','ocean','sakura','lavender','night']),arrowSkins:item(['classic','ribbon','neon','candy'])},
-levels:{difficultyTable:{
- easy:{cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},medium:{cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
- hard:{cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},very_hard:{cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}},
- zenSizes:{small:zen(6,8,9,4,.48),medium:zen(8,10,17,6,.35),large:zen(10,13,27,8,.26)},
- shapes:['heart','circle','diamond','star','leaf','tree','house','moon']},
-announcement:{id:'',title:'',message:'',active:false,startAt:null,endAt:null}};
+  app:{maintenanceMode:false,maintenanceMessage:'We are taking a quiet moment to tune things. Please check back soon.',minVersionCode:1,updateUrl:'',contentVersion:1},
+  economy:{
+    startingCoins:50,startingHints:3,startingErasers:1,maxHearts:3,keepGoingHearts:2,
+    COIN_PRICES:{keepGoing:80,hint:40,eraser:100},
+    REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5},
+    DAILY_REWARDS:[20,30,40,50,60,80,150].map((coins,i)=>({day:i+1,coins,hints:i===6?1:0})),
+    themePrices:{mist:0,mint:120,ocean:180,sakura:220,lavender:260,night:300},
+    arrowSkinPrices:{classic:0,ribbon:150,neon:250,candy:320},
+    achievementRewards:{first_clear:25,five_clears:40,twenty_five:80,hundred:200,perfect_five:60,zen_five:50,daily_three:75,garden_three:60,arrows_hundred:70,collector:90}
+  },
+  ads:{adsEnabled:true,bannerOn:true,interstitialOn:true,rewardedOn:true,interstitialEvery:3,interstitialMinGapSec:90,firstInterstitialLevel:3},
+  features:{zen:true,daily:true,freePlay:true,garden:true,shop:true,awards:true},
+  shop:{themes:item(['mist','mint','ocean','sakura','lavender','night']),arrowSkins:item(['classic','ribbon','neon','candy'])},
+  levels:{
+    difficultyTable:{
+      easy:{cols:[5,7],rows:[6,8],arrows:[5,12],len:[2,4],freeTarget:.48},
+      medium:{cols:[7,9],rows:[9,11],arrows:[14,24],len:[2,6],freeTarget:.35},
+      hard:{cols:[9,11],rows:[12,14],arrows:[22,35],len:[2,9],freeTarget:.25},
+      very_hard:{cols:[12,14],rows:[15,18],arrows:[38,55],len:[2,12],freeTarget:.16}
+    },
+    zenSizes:{small:zen(6,8,9,4,.48),medium:zen(8,10,17,6,.35),large:zen(10,13,27,8,.26)},
+    shapes:['heart','circle','diamond','star','leaf','tree','house','moon']
+  },
+  announcement:{id:'',title:'',message:'',active:false,startAt:null,endAt:null}
+};
+
+const NAV_GROUPS=[
+  {label:'Overview',items:[
+    {id:'dashboard',label:'Dashboard',sub:'Live metrics, system health & recent activity',icon:'dashboard'}
+  ]},
+  {label:'Live Config',items:[
+    {id:'app',label:'App & Maintenance',sub:'Maintenance kill-switch, min version & update URL',icon:'app'},
+    {id:'economy',label:'Economy & Rewards',sub:'Coins, prices, 7-day calendar, shop & achievements',icon:'economy'},
+    {id:'ads',label:'Ads & Pacing',sub:'Global ad toggles, cooldowns & frequency control',icon:'ads'},
+    {id:'features',label:'Feature Flags',sub:'Enable or pause game modes & hubs remotely',icon:'features'},
+    {id:'shop',label:'Shop & Catalog',sub:'Visibility & display order of themes and arrow skins',icon:'shop'},
+    {id:'levels',label:'Levels & Shapes',sub:'Difficulty curves, Zen board sizes & active shapes',icon:'levels'},
+    {id:'announcement',label:'Announcement',sub:'Scheduled in-game banner / popup notice',icon:'announcement'}
+  ]},
+  {label:'LiveOps & Users',items:[
+    {id:'daily',label:'Daily Puzzles',sub:'Schedule seeds, difficulty tiers & rewards by date',icon:'daily'},
+    {id:'players',label:'Players & Gifts',sub:'Inspect players, ban/unban & send coin gifts',icon:'players'}
+  ]},
+  {label:'System',items:[
+    {id:'logs',label:'Audit Logs',sub:'Full history of admin edits, bans & gifts',icon:'logs'},
+    {id:'backup',label:'Backup & Export',sub:'Inspect & download config + daily JSON snapshot',icon:'backup'}
+  ]}
+];
 
 const merge=(d,v)=>v===undefined?structuredClone(d):d?.constructor===Object&&v?.constructor===Object?Object.fromEntries(Object.keys({...d,...v}).map(k=>[k,merge(d[k],v[k])])):v;
 const flat=(v,p='',o={})=>{if(v&&typeof v==='object'&&!v.toDate)Object.entries(v).forEach(([k,x])=>flat(x,p?p+'.'+k:k,o));else o[p]=v?.toDate?v.toDate().toISOString():v;return o};
-
-function field(key,v,def,path){
- const wrap=i=>h('label',{},key,i);
- if(key==='startAt'||key==='endAt'){
-  const t=v?.toDate?.(), i=h('input',{type:'datetime-local',value:t?new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16):''});
-  return {el:wrap(i),get:()=>i.value?F.Timestamp.fromDate(new Date(i.value)):null};
- }
- if(Array.isArray(v)&&v.every(x=>typeof x==='string')){
-  const i=h('input',{value:v.join(', ')});
-  return {el:wrap(i),get:()=>i.value.split(',').map(s=>s.trim()).filter(Boolean)};
- }
- if(v&&typeof v==='object'){
-  const kids=Object.keys(v).map(k=>[k,field(k,v[k],def?.[k]??def?.[0],path+'.'+k)]);
-  return {el:h(key?'fieldset':'div',{},...(key?[h('legend',{textContent:key})]:[]),...kids.map(c=>c[1].el)),
-   get:()=>Array.isArray(v)?kids.map(c=>c[1].get()):Object.fromEntries(kids.map(([k,c])=>[k,c.get()]))};
- }
- if(typeof v==='boolean'){const i=h('input',{type:'checkbox',checked:v});return {el:wrap(i),get:()=>i.checked}}
- if(typeof v==='number'){
-  const whole=Number.isInteger(def??v), i=h('input',{type:'number',min:0,step:whole?1:.01,value:v});
-  return {el:wrap(i),get:()=>{const n=Number(i.value);if(i.value===''||!(n>=0)||(whole&&!Number.isInteger(n)))throw Error(path+': sahi number likho');return n}};
- }
- const i=key==='tier'?h('select',{},...['easy','medium','hard','very_hard'].map(t=>new Option(t,t))):h(/message/i.test(key)?'textarea':'input');
- i.value=v??''; if(key==='id'&&/\.\d+\.id$/.test(path))i.disabled=true;
- return {el:wrap(i),get:()=>i.value};
-}
-
-async function editor(path,def,box){
- const snap=await F.getDoc(ref(path)), old=snap.data()??{}, data=merge(def,snap.data());
- for(const k of ['themes','arrowSkins'])def[k]?.forEach(x=>{if(!data[k].some(y=>y.id===x.id))data[k].push({...x})});
- const form=field('',data,def,path);
- box.replaceChildren(h('p',{textContent:path+(snap.exists()?' (saved)':' (abhi bana nahi, defaults dikh rahe hain)')}),form.el,
-  btn('Save changes',async()=>{
-   const next=form.get(), a=flat(old), b=flat(next);
-   const keys=Object.keys({...a,...b}).filter(k=>a[k]!==b[k]);
-   if(!keys.length)return toast('Kuch badla nahi');
-   const text=side=>keys.map(k=>k+': '+side[k]).join('\n').slice(0,500);
-   if(!confirm('Save karein?\n'+keys.slice(0,20).map(k=>`${k}: ${a[k]} → ${b[k]}`).join('\n')))return;
-   await F.setDoc(ref(path),next); await log('update '+path,{oldValue:text(a),newValue:text(b)});
-   await editor(path,def,box); toast('Saved');
-  },'main'),' ',
-  btn('Delete (app ke default par wapas)',async()=>{
-   if(!confirm(path+' delete karein?'))return;
-   await F.deleteDoc(ref(path)); await log('delete '+path); await editor(path,def,box); toast('Deleted');
-  },'bad'));
-}
-
-const when=t=>t?.toDate().toLocaleString()??'-';
-async function playerCard(uid){
- const card=h('div',{className:'card'});
- const draw=async()=>{
-  const p=(await F.getDoc(ref('players/'+uid))).data();
-  if(!p)return card.replaceChildren('Player nahi mila: '+uid);
-  const gifts=(await F.getDocs(col('players',uid,'gifts'))).docs.map(d=>d.data());
-  const coins=h('input',{type:'number',placeholder:'Coins',min:1,max:100000}), msg=h('input',{placeholder:'Message',maxLength:300});
-  card.replaceChildren(h('b',{textContent:uid}),
-   h('p',{textContent:`Level ${p.level}, coins ${p.coins}, version ${p.versionCode}, last seen ${when(p.lastSeen)}${p.banned?', BANNED':''}`}),
-   btn(p.banned?'Unban':'Ban',async()=>{
-    if(!confirm((p.banned?'Unban ':'Ban ')+uid+'?'))return;
-    await F.updateDoc(ref('players/'+uid),{banned:!p.banned});
-    await log(p.banned?'unban_player':'ban_player',{targetUid:uid}); await draw();
-   },'bad'),h('p',{},coins,msg,btn('Gift bhejo',async()=>{
-    const n=Number(coins.value);
-    if(!Number.isInteger(n)||n<1||n>100000)return toast('Coins 1 se 100000 tak');
-    if(!confirm(n+' coins bhejein?'))return;
-    await F.addDoc(col('players',uid,'gifts'),{coins:n,message:msg.value||'Gift',claimed:false});
-    await log('send_gift',{targetUid:uid,newValue:String(n)}); toast('Gift bhej diya'); await draw();
-   },'main')),...gifts.map(g=>h('div',{textContent:`Gift ${g.coins}: ${g.message} (${g.claimed?'claimed':'pending'})`})));
- };
- await draw(); return card;
-}
-
-const pages={
- async dashboard(box){
-  const day=new Date();day.setHours(0,0,0,0);
-  for(const [name,...w] of [['Total players'],['Aaj active',F.where('lastSeen','>=',day)],['Aaj naye',F.where('createdAt','>=',day)],['Banned',F.where('banned','==',true)]]){
-   const n=(await F.getCountFromServer(F.query(col('players'),...w))).data().count;
-   box.append(h('div',{className:'card',textContent:`${name}: ${n}`}));
-  }
- },
- async players(box){
-  const id=h('input',{placeholder:'Player ID'}), found=h('div'), list=h('div'); let last;
-  const more=btn('Aur dikhao',async()=>{
-   const s=await F.getDocs(F.query(col('players'),F.orderBy('lastSeen','desc'),...(last?[F.startAfter(last)]:[]),F.limit(25)));
-   last=s.docs.at(-1)??last; more.hidden=s.size<25;
-   s.forEach(d=>{const p=d.data();list.append(h('div',{className:'card'},btn(d.id,async()=>{found.replaceChildren(await playerCard(d.id));scrollTo(0,0)}),` Level ${p.level}, coins ${p.coins}${p.banned?', BANNED':''}`))});
-  });
-  box.append(id,btn('Search',async()=>{if(id.value.trim())found.replaceChildren(await playerCard(id.value.trim()))}),found,list,more);
-  await more.onclick();
- },
- async daily(box){
-  const date=h('input',{type:'date',value:new Date().toLocaleDateString('en-CA')}), out=h('div');
-  const load=()=>editor('daily/'+date.value,{seed:'daily-'+date.value,tier:'medium',rewardCoins:50,enabled:false},out);
-  date.onchange=run(async()=>{if(date.value)await load()});
-  box.append(date,out); await load();
- },
- async logs(box){
-  const s=await F.getDocs(F.query(col('adminLogs'),F.orderBy('time','desc'),F.limit(50)));
-  s.forEach(d=>{const l=d.data();box.append(h('div',{className:'card',textContent:`${when(l.time)}: ${l.action} ${l.targetUid??''} ${l.newValue??''}`}))});
-  if(s.empty)box.append('Abhi koi log nahi.');
- },
- async backup(box){
-  box.append(btn('Config backup download karo',async()=>{
-   const out={};
-   for(const c of ['config','daily'])(await F.getDocs(col(c))).forEach(d=>out[c+'/'+d.id]=d.data());
-   h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(out,null,2)])),download:'sukoon-backup.json'}).click();
-  },'main'));
- }
+const toDateObj=t=>t?.toDate?t.toDate():t instanceof Date?t:(typeof t==='number'||typeof t==='string')&&t?new Date(t):null;
+const when=t=>{const d=toDateObj(t);return d&&!isNaN(d)?d.toLocaleString():'-'};
+const ago=t=>{
+  const d=toDateObj(t);
+  if(!d||isNaN(d))return '-';
+  const s=Math.floor((Date.now()-d.getTime())/1000);
+  if(s<60)return 'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
 };
-for(const k of Object.keys(D))pages[k]=box=>editor('config/'+k,D[k],box);
+const toLocalInput=t=>{const d=t?.toDate?.();return d?new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16):''};
+const todayISO=()=>new Date().toLocaleDateString('en-CA');
 
-async function open(name){
- [...$('nav').children].forEach(b=>b.className=b.textContent===name?'on':'');
- const box=h('div');$('box').replaceChildren(box);await pages[name](box);
+// Theme Management
+const rootEl=document.documentElement;
+function applyTheme(t){
+  rootEl.dataset.theme=t;
+  localStorage.setItem('sukoon_admin_theme',t);
+  const btn=$('theme-toggle');
+  if(btn){
+    btn.replaceChildren(svg(t==='dark'?ICONS.sun:ICONS.moon,14),h('span',{textContent:t==='dark'?'Mist Light':'Night Dark'}));
+  }
 }
-$('login').onclick=run(()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()));
+const savedTheme=localStorage.getItem('sukoon_admin_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+applyTheme(savedTheme);
+$('theme-toggle').onclick=()=>applyTheme(rootEl.dataset.theme==='dark'?'light':'dark');
+
+// Modal System (Zero native alert/confirm!)
+function openModal({title,body,confirmText='Confirm',confirmClass='btn-primary',cancelText='Cancel',onConfirm}){
+  const root=$('modal-root');
+  const close=()=>{root.classList.add('hidden');root.replaceChildren();window.removeEventListener('keydown',onKey)};
+  const onKey=e=>{if(e.key==='Escape')close()};
+  window.addEventListener('keydown',onKey);
+  const confirmBtn=h('button',{type:'button',className:'btn '+confirmClass,textContent:confirmText,onclick:async()=>{
+    confirmBtn.disabled=true;
+    try{const ok=await onConfirm?.();if(ok!==false)close()}
+    finally{confirmBtn.disabled=false}
+  }});
+  const card=h('div',{className:'modal-card'},
+    h('div',{className:'modal-head'},
+      h('h3',{textContent:title}),
+      h('button',{type:'button',className:'btn btn-ghost btn-icon',onclick:close,ariaLabel:'Close'},svg(ICONS.close,16))
+    ),
+    h('div',{className:'modal-body'},...(Array.isArray(body)?body:[body])),
+    h('div',{className:'modal-foot'},
+      cancelText?h('button',{type:'button',className:'btn',textContent:cancelText,onclick:close}):null,
+      confirmText?confirmBtn:null
+    )
+  );
+  root.replaceChildren(card);
+  root.classList.remove('hidden');
+  root.onclick=e=>{if(e.target===root)close()};
+  return {close};
+}
+
+function confirmAction({title,message,confirmText='Confirm',confirmClass='btn-primary'}){
+  return new Promise(resolve=>{
+    let settled=false;
+    const root=$('modal-root');
+    const finish=val=>{if(!settled){settled=true;root.classList.add('hidden');root.replaceChildren();window.removeEventListener('keydown',onKey);resolve(val)}};
+    const onKey=e=>{if(e.key==='Escape')finish(false)};
+    window.addEventListener('keydown',onKey);
+    const card=h('div',{className:'modal-card'},
+      h('div',{className:'modal-head'},h('h3',{textContent:title}),h('button',{type:'button',className:'btn btn-ghost btn-icon',onclick:()=>finish(false)},svg(ICONS.close,16))),
+      h('div',{className:'modal-body'},typeof message==='string'?h('p',{style:{margin:0},textContent:message}):message),
+      h('div',{className:'modal-foot'},
+        h('button',{type:'button',className:'btn',textContent:'Cancel',onclick:()=>finish(false)}),
+        h('button',{type:'button',className:'btn '+confirmClass,textContent:confirmText,onclick:()=>finish(true)})
+      )
+    );
+    root.replaceChildren(card);
+    root.classList.remove('hidden');
+    root.onclick=e=>{if(e.target===root)finish(false)};
+  });
+}
+
+// Generic Input Builders (for both structured UI and any extra unknown Firestore keys)
+function makeNumInput(val,whole,path,opts={}){
+  const i=h('input',{className:'input num',type:'number',min:opts.min??0,step:whole?1:(opts.step??.01),value:val});
+  if(opts.max!==undefined)i.max=opts.max;
+  return {
+    el:i,
+    get:()=>{
+      const n=Number(i.value);
+      if(i.value===''||!(n>=0)||(whole&&!Number.isInteger(n)))throw Error(path+': sahi number likho');
+      return n;
+    }
+  };
+}
+
+function makeSwitch(checked,title,sub){
+  const input=h('input',{type:'checkbox',checked:!!checked});
+  const row=h('label',{className:'switch-row'},
+    h('div',{style:{minWidth:0}},
+      h('div',{style:{fontWeight:700,fontSize:'13.5px'},textContent:title}),
+      sub?h('div',{className:'field-hint',textContent:sub}):null
+    ),
+    h('span',{className:'switch'},input,h('span',{className:'switch-track'}))
+  );
+  return {el:row,input,get:()=>input.checked};
+}
+
+function genericField(key,v,def,path){
+  if(key==='startAt'||key==='endAt'){
+    const i=h('input',{className:'input',type:'datetime-local',value:toLocalInput(v)});
+    return {el:h('div',{className:'field'},h('label',{className:'field-label',textContent:key}),i),get:()=>i.value?F.Timestamp.fromDate(new Date(i.value)):null};
+  }
+  if(Array.isArray(v)&&v.every(x=>typeof x==='string')){
+    const i=h('input',{className:'input',value:v.join(', ')});
+    return {el:h('div',{className:'field'},h('label',{className:'field-label',textContent:key}),i),get:()=>i.value.split(',').map(s=>s.trim()).filter(Boolean)};
+  }
+  if(v&&typeof v==='object'){
+    const kids=Object.keys(v).map(k=>[k,genericField(k,v[k],def?.[k]??def?.[0],path+'.'+k)]);
+    return {
+      el:h('div',{className:'card',style:{padding:'14px'}},
+        key?h('div',{style:{fontWeight:800,marginBottom:'10px',fontSize:'13.5px'},textContent:key}):null,
+        h('div',{className:'grid cols-2'},...kids.map(c=>c[1].el))
+      ),
+      get:()=>Array.isArray(v)?kids.map(c=>c[1].get()):Object.fromEntries(kids.map(([k,c])=>[k,c.get()]))
+    };
+  }
+  if(typeof v==='boolean'){
+    const sw=makeSwitch(v,key);
+    return {el:sw.el,get:sw.get};
+  }
+  if(typeof v==='number'){
+    const whole=Number.isInteger(def??v);
+    const ni=makeNumInput(v,whole,path);
+    return {el:h('div',{className:'field'},h('label',{className:'field-label',textContent:key}),ni.el),get:ni.get};
+  }
+  const isMsg=/message/i.test(key);
+  const i=key==='tier'?h('select',{className:'select'},...['easy','medium','hard','very_hard'].map(t=>new Option(t,t))):h(isMsg?'textarea':'input',{className:isMsg?'textarea':'input'});
+  i.value=v??'';
+  if(key==='id'&&/\.\d+\.id$/.test(path))i.disabled=true;
+  return {el:h('div',{className:'field'},h('label',{className:'field-label',textContent:key}),i),get:()=>i.value};
+}
+
+// App Global State
+let activePage='dashboard';
+let activeDirtyCheck=null;
+let activeSaveAction=null;
+let economySubTab='core';
+let envStatus={maintenance:false,adsOn:true,featuresOn:6,announcementActive:false,todayDaily:null};
+
+function setDirtyBar(count,onSave,onDiscard,onDelete,exists){
+  activeSaveAction=onSave||null;
+  const bar=$('dirty-bar');
+  if(!onSave){bar.classList.add('hidden');bar.replaceChildren();return;}
+  if(count===0){bar.classList.add('hidden');bar.replaceChildren();return;}
+  bar.replaceChildren(
+    h('div',{className:'row'},
+      h('span',{className:'pill pill-amber',textContent:`${count} unsaved change${count>1?'s':''}`}),
+      h('span',{style:{fontSize:'13px',opacity:.85},textContent:'Review diff & save to Firestore'})
+    ),
+    h('div',{className:'row'},
+      h('button',{type:'button',className:'btn btn-sm',textContent:'Discard',onclick:onDiscard}),
+      h('button',{type:'button',className:'btn btn-sm btn-primary',textContent:'Save Changes',onclick:onSave})
+    )
+  );
+  bar.classList.remove('hidden');
+}
+
+// Specialized Rich Section Builders (100% lossless with extra fields!)
+function buildExtraFieldsBlock(data,handledKeys,path,def){
+  const extras=Object.keys(data).filter(k=>!handledKeys.includes(k));
+  if(!extras.length)return null;
+  const getters={};
+  const card=h('div',{className:'card'},
+    h('div',{className:'card-header'},
+      h('div',{},h('h3',{className:'card-title',textContent:'Additional Stored Fields'}),h('p',{className:'card-desc',textContent:'Extra keys preserved from Firestore.'}))
+    ),
+    h('div',{className:'grid cols-2'},...extras.map(k=>{
+      const f=genericField(k,data[k],def?.[k],path+'.'+k);
+      getters[k]=f.get;
+      return f.el;
+    }))
+  );
+  return {el:card,getInto:(out)=>{for(const k of extras)out[k]=getters[k]()}};
+}
+
+function buildAppEditor(data,def,path,onChange){
+  const getters={};
+  const maintSw=makeSwitch(data.maintenanceMode,'Maintenance Mode','Pause game access and show maintenance notice to all players.');
+  const msg=h('textarea',{className:'textarea',value:data.maintenanceMessage??'',placeholder:'Message shown when maintenance mode is active'});
+  const minVer=makeNumInput(data.minVersionCode,true,path+'.minVersionCode',{min:1});
+  const contentVer=makeNumInput(data.contentVersion,true,path+'.contentVersion',{min:1});
+  const url=h('input',{className:'input',type:'url',value:data.updateUrl??'',placeholder:'https://play.google.com/store/apps/details?id=...'});
+
+  const previewTitle=h('div',{style:{fontWeight:800,fontSize:'15px',marginBottom:'6px'}});
+  const previewText=h('div',{style:{fontSize:'12.5px',color:'#5E7890',lineHeight:1.45}});
+  const statusPill=h('span');
+  const syncPreview=()=>{
+    const on=maintSw.get();
+    statusPill.className='pill '+(on?'pill-red':'pill-green');
+    statusPill.textContent=on?'MAINTENANCE ACTIVE':'GAME LIVE';
+    previewTitle.textContent=on?'We are taking a quiet moment':'Game is Online & Normal';
+    previewText.textContent=on?(msg.value||'Maintenance in progress.'):'Players enter the game normally without interruption.';
+  };
+  syncPreview();
+
+  const bumpBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'+1 Bump',onclick:()=>{contentVer.el.value=Number(contentVer.el.value||1)+1;onChange()}});
+  const openUrlLink=h('a',{target:'_blank',rel:'noopener noreferrer',className:'field-hint',textContent:'Open link →'});
+  const syncUrlLink=()=>{
+    const ok=/^https?:\/\//i.test(url.value.trim());
+    openUrlLink.classList.toggle('hidden',!ok);
+    if(ok)openUrlLink.href=url.value.trim();
+  };
+  syncUrlLink();
+
+  const extra=buildExtraFieldsBlock(data,['maintenanceMode','maintenanceMessage','minVersionCode','updateUrl','contentVersion'],path,def);
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'grid cols-2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'Service Status & Maintenance'}),h('p',{className:'card-desc',textContent:'Emergency kill-switch during updates or server fixes.'})),
+          statusPill
+        ),
+        h('div',{className:'stack'},
+          maintSw.el,
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Maintenance Message'}),msg)
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'In-Game Preview'}),h('p',{className:'card-desc',textContent:'How players see the maintenance screen.'}))
+        ),
+        h('div',{className:'phone-preview'},
+          h('div',{className:'phone-modal'},
+            h('div',{style:{fontSize:'11px',fontWeight:800,color:'#1F9E93',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'6px'},textContent:'Sukoon Arrows'}),
+            previewTitle,
+            previewText
+          )
+        )
+      )
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},
+        h('div',{},h('h3',{className:'card-title',textContent:'App Versioning & Force Update'}),h('p',{className:'card-desc',textContent:'Control minimum allowed APK versionCode and remote config cache busting.'}))
+      ),
+      h('div',{className:'grid cols-3'},
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Min Version Code',h('span',{className:'field-hint',textContent:'Forces update if lower'})),
+          minVer.el
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Content Version',bumpBtn),
+          contentVer.el
+        ),
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Store Update URL',openUrlLink),
+          url
+        )
+      )
+    ),
+    extra?.el
+  );
+
+  root.addEventListener('input',()=>{syncPreview();syncUrlLink();onChange()});
+  root.addEventListener('change',()=>{syncPreview();syncUrlLink();onChange()});
+
+  return {
+    el:root,
+    get:()=>{
+      const out={
+        maintenanceMode:maintSw.get(),
+        maintenanceMessage:msg.value,
+        minVersionCode:minVer.get(),
+        updateUrl:url.value,
+        contentVersion:contentVer.get()
+      };
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildEconomyEditor(data,def,path,onChange){
+  const stockKeys=['startingCoins','startingHints','startingErasers','maxHearts','keepGoingHearts'];
+  const stockLabels={startingCoins:'Starting Coins',startingHints:'Starting Hints',startingErasers:'Starting Erasers',maxHearts:'Max Hearts',keepGoingHearts:'Keep Going Hearts'};
+  const stockG={};
+  const stockEls=stockKeys.map(k=>{
+    const ni=makeNumInput(data[k],true,path+'.'+k);
+    stockG[k]=ni.get;
+    return h('div',{className:'field'},h('label',{className:'field-label',textContent:stockLabels[k]}),ni.el);
+  });
+
+  const priceG={};
+  const priceEls=Object.keys(data.COIN_PRICES||{}).map(k=>{
+    const ni=makeNumInput(data.COIN_PRICES[k],true,path+'.COIN_PRICES.'+k);
+    priceG[k]=ni.get;
+    return h('div',{className:'field'},h('label',{className:'field-label',textContent:k+' (Coins)'}),ni.el);
+  });
+
+  const rewardG={};
+  const rewardLabels={winBase:'Win Base Coins',perStar:'Per Star Bonus',dailyWin:'Daily Puzzle Win',milestoneBonus:'Milestone Bonus',zenWin:'Zen Mode Win'};
+  const rewardEls=Object.keys(data.REWARDS||{}).map(k=>{
+    const ni=makeNumInput(data.REWARDS[k],true,path+'.REWARDS.'+k);
+    rewardG[k]=ni.get;
+    return h('div',{className:'field'},h('label',{className:'field-label',textContent:rewardLabels[k]||k}),ni.el);
+  });
+
+  const dailyG=(data.DAILY_REWARDS||[]).map((d,idx)=>{
+    const dayN=makeNumInput(d.day,true,`${path}.DAILY_REWARDS.${idx}.day`,{min:1});
+    const coinsN=makeNumInput(d.coins,true,`${path}.DAILY_REWARDS.${idx}.coins`);
+    const hintsN=makeNumInput(d.hints,true,`${path}.DAILY_REWARDS.${idx}.hints`);
+    const card=h('div',{className:'card',style:{padding:'14px',background:'var(--surface-alt)'}},
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'10px'}},
+        h('span',{className:'pill pill-teal',textContent:`Day ${d.day}`}),
+        d.day===7?h('span',{className:'pill pill-amber',textContent:'Jackpot'}):null
+      ),
+      h('div',{className:'stack',style:{gap:'8px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Day #'}),dayN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins'}),coinsN.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Bonus Hints'}),hintsN.el)
+      )
+    );
+    return {el:card,get:()=>({day:dayN.get(),coins:coinsN.get(),hints:hintsN.get()})};
+  });
+
+  const themePG={};
+  const themeCards=Object.keys(data.themePrices||{}).map(k=>{
+    const ni=makeNumInput(data.themePrices[k],true,path+'.themePrices.'+k);
+    themePG[k]=ni.get;
+    const meta=THEME_META[k]||{name:k,colors:['#EAF3F2','#1F9E93','#F4B63F','#1E3A56']};
+    return h('div',{className:'card',style:{padding:'14px',background:'var(--surface-alt)'}},
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'10px'}},
+        h('b',{textContent:meta.name}),
+        h('div',{className:'swatch-strip',style:{background:meta.colors[0],padding:'4px 7px'}},
+          ...meta.colors.slice(1).map(c=>h('span',{className:'dot-c',style:{background:c}}))
+        )
+      ),
+      h('div',{className:'field'},h('label',{className:'field-label',textContent:'Price (Coins)'}),ni.el)
+    );
+  });
+
+  const skinPG={};
+  const skinCards=Object.keys(data.arrowSkinPrices||{}).map(k=>{
+    const ni=makeNumInput(data.arrowSkinPrices[k],true,path+'.arrowSkinPrices.'+k);
+    skinPG[k]=ni.get;
+    const meta=SKIN_META[k]||{name:k,desc:'',style:'background:var(--teal)'};
+    return h('div',{className:'card',style:{padding:'14px',background:'var(--surface-alt)'}},
+      h('div',{style:{marginBottom:'8px'}},
+        h('b',{textContent:meta.name}),
+        h('div',{className:'field-hint',textContent:meta.desc})
+      ),
+      h('div',{style:{height:'8px',borderRadius:'99px',marginBottom:'10px',cssText:meta.style}}),
+      h('div',{className:'field'},h('label',{className:'field-label',textContent:'Price (Coins)'}),ni.el)
+    );
+  });
+
+  const achG={};
+  const achCards=Object.keys(data.achievementRewards||{}).map(k=>{
+    const ni=makeNumInput(data.achievementRewards[k],true,path+'.achievementRewards.'+k);
+    achG[k]=ni.get;
+    return h('div',{className:'field'},
+      h('label',{className:'field-label'},ACH_META[k]||k,h('span',{className:'mono muted',textContent:k})),
+      ni.el
+    );
+  });
+
+  const extra=buildExtraFieldsBlock(data,[...stockKeys,'COIN_PRICES','REWARDS','DAILY_REWARDS','themePrices','arrowSkinPrices','achievementRewards'],path,def);
+
+  // Sub-tabs inside Economy so everything stays snappy and scannable
+  const sections={
+    core:h('div',{className:'stack'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Starting Balance & Hearts'}),h('p',{className:'card-desc',textContent:'Initial resources given to new players & heart limits.'}))),
+        h('div',{className:'grid cols-3'},...stockEls)
+      ),
+      h('div',{className:'grid cols-2'},
+        h('div',{className:'card'},
+          h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Power-Up Coin Prices'}),h('p',{className:'card-desc',textContent:'No-ad fallback & direct coin purchase costs.'}))),
+          h('div',{className:'stack'},...priceEls)
+        ),
+        h('div',{className:'card'},
+          h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Level Win Rewards'}),h('p',{className:'card-desc',textContent:'Coins earned across Journey, Daily & Zen modes.'}))),
+          h('div',{className:'grid cols-2'},...rewardEls)
+        )
+      )
+    ),
+    daily:h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'7-Day Daily Login Rewards'}),h('p',{className:'card-desc',textContent:'Configure daily streak coins & bonus hints for days 1 to 7.'}))),
+      h('div',{className:'grid cols-4'},...dailyG.map(d=>d.el))
+    ),
+    cosmetics:h('div',{className:'stack'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Theme Prices'}),h('p',{className:'card-desc',textContent:'0 = Free default theme.'}))),
+        h('div',{className:'grid cols-3'},...themeCards)
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Arrow Skin Prices'}),h('p',{className:'card-desc',textContent:'Unlock costs for arrow trail styles.'}))),
+        h('div',{className:'grid cols-4'},...skinCards)
+      )
+    ),
+    achievements:h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Achievement Coin Rewards'}),h('p',{className:'card-desc',textContent:'Coins granted when a player claims each milestone.'}))),
+      h('div',{className:'grid cols-2'},...achCards)
+    )
+  };
+
+  let curTab=economySubTab;
+  const tabBtns=[['core','Balances & Rewards'],['daily','7-Day Streak'],['cosmetics','Themes & Skins'],['achievements','Achievements']].map(([id,label])=>{
+    const b=h('button',{type:'button',className:'tab-btn'+(id===curTab?' active':''),textContent:label,onclick:()=>{
+      curTab=id;economySubTab=id;
+      tabBtns.forEach(x=>x.classList.toggle('active',x.dataset.id===id));
+      Object.entries(sections).forEach(([k,el])=>el.classList.toggle('hidden',k!==id));
+    }});
+    b.dataset.id=id;
+    return b;
+  });
+  Object.entries(sections).forEach(([k,el])=>el.classList.toggle('hidden',k!==curTab));
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'tabs'},...tabBtns),
+    sections.core,sections.daily,sections.cosmetics,sections.achievements,
+    extra?.el
+  );
+  root.addEventListener('input',onChange);
+  root.addEventListener('change',onChange);
+
+  return {
+    el:root,
+    get:()=>{
+      const out={};
+      for(const k of stockKeys)out[k]=stockG[k]();
+      out.COIN_PRICES=Object.fromEntries(Object.keys(priceG).map(k=>[k,priceG[k]()]));
+      out.REWARDS=Object.fromEntries(Object.keys(rewardG).map(k=>[k,rewardG[k]()]));
+      out.DAILY_REWARDS=dailyG.map(d=>d.get());
+      out.themePrices=Object.fromEntries(Object.keys(themePG).map(k=>[k,themePG[k]()]));
+      out.arrowSkinPrices=Object.fromEntries(Object.keys(skinPG).map(k=>[k,skinPG[k]()]));
+      out.achievementRewards=Object.fromEntries(Object.keys(achG).map(k=>[k,achG[k]()]));
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildAdsEditor(data,def,path,onChange){
+  const master=makeSwitch(data.adsEnabled,'Master Ads Kill Switch','Turn OFF to completely pause all AdMob placements & fall back to coin costs.');
+  const banner=makeSwitch(data.bannerOn,'Banner Ads','Persistent 60dp bottom banner slot.');
+  const inter=makeSwitch(data.interstitialOn,'Interstitial Ads','Full-screen ad shown strictly between levels.');
+  const rew=makeSwitch(data.rewardedOn,'Rewarded Video Ads','Opt-in ads for Double Coins, Free Hints, Erasers & Keep Going.');
+
+  const every=makeNumInput(data.interstitialEvery,true,path+'.interstitialEvery',{min:0});
+  const gap=makeNumInput(data.interstitialMinGapSec,true,path+'.interstitialMinGapSec',{min:0});
+  const first=makeNumInput(data.firstInterstitialLevel,true,path+'.firstInterstitialLevel',{min:1});
+
+  const simText=h('div',{style:{fontSize:'13.5px',fontWeight:600}});
+  const statusPill=h('span');
+  const sync=()=>{
+    const on=master.get();
+    statusPill.className='pill '+(on?'pill-green':'pill-red');
+    statusPill.textContent=on?'ADS ACTIVE':'ADS PAUSED';
+    if(!on){
+      simText.textContent='All ads are globally disabled. Players will use Coins for Hints, Erasers & Keep Going.';
+    }else{
+      const activeFmt=[banner.get()&&'Banner',inter.get()&&'Interstitial',rew.get()&&'Rewarded'].filter(Boolean);
+      simText.textContent=`Active formats: ${activeFmt.join(', ')||'None'}. Interstitials start at Level ${first.el.value||1}, appear every ${every.el.value||0} cleared boards, with a minimum ${gap.el.value||0}s cooldown.`;
+    }
+  };
+  sync();
+
+  const extra=buildExtraFieldsBlock(data,['adsEnabled','bannerOn','interstitialOn','rewardedOn','interstitialEvery','interstitialMinGapSec','firstInterstitialLevel'],path,def);
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},
+        h('div',{},h('h3',{className:'card-title',textContent:'Global Ad Control'}),h('p',{className:'card-desc',textContent:'Master switch & live pacing summary.'})),
+        statusPill
+      ),
+      h('div',{className:'stack'},
+        master.el,
+        h('div',{className:'banner banner-teal'},simText)
+      )
+    ),
+    h('div',{className:'grid cols-2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Ad Placement Toggles'}),h('p',{className:'card-desc',textContent:'Control each AdMob format independently.'}))),
+        h('div',{className:'stack',style:{gap:'10px'}},banner.el,inter.el,rew.el)
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Interstitial Frequency & Cooldown'}),h('p',{className:'card-desc',textContent:'Keep gameplay calm and prevent ad fatigue.'}))),
+        h('div',{className:'stack',style:{gap:'12px'}},
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'First Interstitial Level'}),first.el),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Show Every N Completed Levels'}),every.el),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Minimum Cooldown (Seconds)'}),gap.el)
+        )
+      )
+    ),
+    extra?.el
+  );
+  root.addEventListener('input',()=>{sync();onChange()});
+  root.addEventListener('change',()=>{sync();onChange()});
+
+  return {
+    el:root,
+    get:()=>{
+      const out={
+        adsEnabled:master.get(),bannerOn:banner.get(),interstitialOn:inter.get(),rewardedOn:rew.get(),
+        interstitialEvery:every.get(),interstitialMinGapSec:gap.get(),firstInterstitialLevel:first.get()
+      };
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildFeaturesEditor(data,def,path,onChange){
+  const keys=Object.keys(data);
+  const swMap={};
+  const cards=keys.map(k=>{
+    const meta=FEATURE_META[k]||{title:k,desc:'Remote feature flag'};
+    const sw=makeSwitch(data[k],meta.title,meta.desc);
+    swMap[k]=sw.get;
+    return h('div',{className:'card',style:{padding:'16px'}},
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'10px'}},
+        h('span',{className:'mono muted',textContent:k}),
+        h('span',{className:'pill '+(data[k]?'pill-green':'pill-muted'),textContent:data[k]?'Enabled':'Disabled'})
+      ),
+      sw.el
+    );
+  });
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'banner'},
+      h('div',{},
+        h('b',{textContent:'Remote Feature Toggles'}),
+        h('div',{className:'field-hint',textContent:'Disable any mode or hub instantly if you find a bug or want seasonal rotation.'})
+      ),
+      h('button',{type:'button',className:'btn btn-sm',textContent:'Enable All',onclick:()=>{
+        root.querySelectorAll('input[type=checkbox]').forEach(cb=>{cb.checked=true});
+        root.dispatchEvent(new Event('change'));
+      }})
+    ),
+    h('div',{className:'grid cols-2'},...cards)
+  );
+  root.addEventListener('change',()=>{
+    cards.forEach((c,i)=>{
+      const k=keys[i], on=swMap[k]();
+      const pill=c.querySelector('.pill');
+      pill.className='pill '+(on?'pill-green':'pill-muted');
+      pill.textContent=on?'Enabled':'Disabled';
+    });
+    onChange();
+  });
+
+  return {
+    el:root,
+    get:()=>Object.fromEntries(keys.map(k=>[k,swMap[k]()]))
+  };
+}
+
+function buildShopEditor(data,def,path,onChange){
+  const makeList=(arrKey,title,desc,isTheme)=>{
+    const items=(data[arrKey]||[]).map(x=>({...x}));
+    const listWrap=h('div',{className:'stack',style:{gap:'10px'}});
+    let rows=[];
+    const render=()=>{
+      items.sort((a,b)=>Number(a.order)-Number(b.order));
+      rows=items.map((it,idx)=>{
+        const meta=isTheme?(THEME_META[it.id]||{name:it.id,colors:['#EAF3F2','#1F9E93','#F4B63F','#1E3A56']}):(SKIN_META[it.id]||{name:it.id,desc:'',style:'background:var(--teal)'});
+        const sw=h('input',{type:'checkbox',checked:!!it.enabled,onchange:()=>{it.enabled=sw.checked;onChange()}});
+        const ord=h('input',{className:'input num',type:'number',min:1,value:it.order,style:{width:'72px',textAlign:'center'},oninput:()=>{
+          const n=Number(ord.value);
+          if(ord.value!==''&&Number.isInteger(n)&&n>=1)it.order=n;
+          onChange();
+        }});
+        const move=(delta)=>{
+          const target=idx+delta;
+          if(target<0||target>=items.length)return;
+          const [moved]=items.splice(idx,1);
+          items.splice(target,0,moved);
+          items.forEach((x,i)=>{x.order=i+1});
+          render();onChange();
+        };
+        const card=h('div',{className:'card',style:{padding:'13px 16px',background:'var(--surface-alt)'}},
+          h('div',{className:'row',style:{justifyContent:'space-between',gap:'12px'}},
+            h('div',{className:'row',style:{gap:'12px'}},
+              isTheme
+                ?h('div',{className:'swatch-strip',style:{background:meta.colors[0],padding:'5px 8px'}},...meta.colors.slice(1).map(c=>h('span',{className:'dot-c',style:{background:c}})))
+                :h('div',{style:{width:'52px',height:'12px',borderRadius:'99px',cssText:meta.style}}),
+              h('div',{},
+                h('div',{style:{fontWeight:800,fontSize:'14px'},textContent:meta.name}),
+                h('div',{className:'mono muted',textContent:`id: ${it.id}${meta.desc?' • '+meta.desc:''}`})
+              )
+            ),
+            h('div',{className:'row',style:{gap:'8px'}},
+              h('button',{type:'button',className:'btn btn-sm btn-icon',disabled:idx===0,title:'Move up',onclick:()=>move(-1)},svg(ICONS.up,14)),
+              h('button',{type:'button',className:'btn btn-sm btn-icon',disabled:idx===items.length-1,title:'Move down',onclick:()=>move(1)},svg(ICONS.down,14)),
+              h('span',{className:'field-hint',textContent:'Order'}),
+              ord,
+              h('label',{className:'switch',title:'Enabled in shop'},sw,h('span',{className:'switch-track'}))
+            )
+          )
+        );
+        return {it,ord,sw,card};
+      });
+      listWrap.replaceChildren(...rows.map(r=>r.card));
+    };
+    render();
+    return {
+      el:h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:title}),h('p',{className:'card-desc',textContent:desc}))),
+        listWrap
+      ),
+      get:()=>rows.map(({it,ord,sw})=>{
+        const n=Number(ord.value);
+        if(ord.value===''||!Number.isInteger(n)||n<1)throw Error(`${path}.${arrKey}.${it.id}.order: sahi number likho`);
+        return {...it,enabled:!!sw.checked,order:n};
+      })
+    };
+  };
+
+  const themesUI=makeList('themes','Themes Catalog','Toggle visibility & display order of calm color palettes.',true);
+  const skinsUI=makeList('arrowSkins','Arrow Skins Catalog','Toggle visibility & display order of arrow styles.',false);
+  const extra=buildExtraFieldsBlock(data,['themes','arrowSkins'],path,def);
+
+  return {
+    el:h('div',{className:'stack'},themesUI.el,skinsUI.el,extra?.el),
+    get:()=>{
+      const out={themes:themesUI.get(),arrowSkins:skinsUI.get()};
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildLevelsEditor(data,def,path,onChange){
+  const tierOrder=['easy','medium','hard','very_hard'];
+  const tierBadge={easy:'pill-green',medium:'pill-blue',hard:'pill-amber',very_hard:'pill-red'};
+  const diffG={};
+
+  const makeRange=(pair,p)=>{
+    const minI=makeNumInput(pair[0],true,p+'.0',{min:1});
+    const maxI=makeNumInput(pair[1],true,p+'.1',{min:1});
+    return {
+      el:h('div',{className:'row',style:{gap:'6px',flexWrap:'nowrap'}},minI.el,h('span',{className:'muted',textContent:'–'}),maxI.el),
+      get:()=>{const a=minI.get(),b=maxI.get();if(a>b)throw Error(`${p}: Min (${a}) Max (${b}) se bada nahi ho sakta`);return [a,b]}
+    };
+  };
+
+  const allTiers=Array.from(new Set([...tierOrder,...Object.keys(data.difficultyTable||{})]));
+  const tierCards=allTiers.filter(t=>data.difficultyTable?.[t]).map(t=>{
+    const spec=data.difficultyTable[t];
+    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`);
+    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`);
+    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`);
+    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`);
+    const free=makeNumInput(spec.freeTarget,false,`${path}.difficultyTable.${t}.freeTarget`,{min:0,step:.01});
+    const pct=h('span',{className:'pill pill-teal',textContent:Math.round((spec.freeTarget||0)*100)+'% free'});
+    free.el.addEventListener('input',()=>{pct.textContent=Math.round((Number(free.el.value)||0)*100)+'% free'});
+    diffG[t]=()=>({cols:cols.get(),rows:rows.get(),arrows:arrows.get(),len:len.get(),freeTarget:free.get()});
+    return h('div',{className:'card',style:{background:'var(--surface-alt)'}},
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'14px'}},
+        h('span',{className:'pill '+(tierBadge[t]||'pill-muted'),textContent:t.replace('_',' ').toUpperCase()}),
+        pct
+      ),
+      h('div',{className:'grid cols-2',style:{gap:'10px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (Min – Max)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (Min – Max)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (Min – Max)'}),arrows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (Min – Max)'}),len.el)
+      ),
+      h('div',{className:'field',style:{marginTop:'10px'}},h('label',{className:'field-label',textContent:'Free Target Ratio (0.0 – 1.0)'}),free.el)
+    );
+  });
+
+  const zenG={};
+  const zenCards=Object.keys(data.zenSizes||{}).map(sz=>{
+    const z=data.zenSizes[sz];
+    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:3});
+    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:3});
+    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:1});
+    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`);
+    const free=makeNumInput(z.freeTarget,false,`${path}.zenSizes.${sz}.freeTarget`,{min:0,step:.01});
+    const summary=h('span',{className:'pill pill-muted',textContent:`${z.cols}×${z.rows} • ${z.arrows} arrows`});
+    const syncSum=()=>{summary.textContent=`${cols.el.value||0}×${rows.el.value||0} • ${arrows.el.value||0} arrows`};
+    cols.el.addEventListener('input',syncSum);rows.el.addEventListener('input',syncSum);arrows.el.addEventListener('input',syncSum);
+    zenG[sz]=()=>({cols:cols.get(),rows:rows.get(),arrows:arrows.get(),len:len.get(),freeTarget:free.get()});
+    return h('div',{className:'card',style:{background:'var(--surface-alt)'}},
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'12px'}},
+        h('b',{style:{textTransform:'capitalize'},textContent:sz+' Zen Board'}),
+        summary
+      ),
+      h('div',{className:'grid cols-3',style:{gap:'10px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows'}),arrows.el)
+      ),
+      h('div',{className:'grid cols-2',style:{gap:'10px',marginTop:'10px'}},
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (Min – Max)'}),len.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Free Target'}),free.el)
+      )
+    );
+  });
+
+  // Shapes interactive chips + custom text support
+  let shapes=[...(data.shapes||[])];
+  const presetShapes=['heart','circle','diamond','star','leaf','tree','house','moon'];
+  const shapeWrap=h('div',{className:'shape-grid'});
+  const customShapeInput=h('input',{className:'input',placeholder:'Add custom shape (e.g. crown)',style:{maxWidth:'260px'}});
+  const renderShapes=()=>{
+    const all=Array.from(new Set([...presetShapes,...shapes]));
+    shapeWrap.replaceChildren(...all.map(s=>{
+      const on=shapes.includes(s);
+      return h('button',{type:'button',className:'shape-chip'+(on?' active':''),onclick:()=>{
+        if(on)shapes=shapes.filter(x=>x!==s);else shapes.push(s);
+        renderShapes();onChange();
+      }},
+      svg(SHAPE_ICONS[s]||ICONS.levels,16),
+      h('span',{style:{textTransform:'capitalize'},textContent:s}));
+    }));
+  };
+  renderShapes();
+
+  const extra=buildExtraFieldsBlock(data,['difficultyTable','zenSizes','shapes'],path,def);
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Journey & Free Play Difficulty Curves'}),h('p',{className:'card-desc',textContent:'Grid dimensions, arrow density, length & initial free-arrow ratio.'}))),
+      h('div',{className:'grid cols-2'},...tierCards)
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Zen Mode Board Presets'}),h('p',{className:'card-desc',textContent:'Board dimensions for Small, Medium & Large Zen sessions.'}))),
+      h('div',{className:'grid cols-3'},...zenCards)
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},
+        h('div',{},h('h3',{className:'card-title',textContent:'Milestone Board Shapes'}),h('p',{className:'card-desc',textContent:'Click shapes to include or exclude them from shaped boards.'})),
+        h('div',{className:'row'},
+          customShapeInput,
+          h('button',{type:'button',className:'btn btn-sm',textContent:'Add Shape',onclick:()=>{
+            const val=customShapeInput.value.trim().toLowerCase();
+            if(!val)return;
+            if(!shapes.includes(val))shapes.push(val);
+            customShapeInput.value='';renderShapes();onChange();
+          }})
+        )
+      ),
+      shapeWrap
+    ),
+    extra?.el
+  );
+  root.addEventListener('input',onChange);
+  root.addEventListener('change',onChange);
+
+  return {
+    el:root,
+    get:()=>{
+      const out={
+        difficultyTable:Object.fromEntries(Object.keys(diffG).map(k=>[k,diffG[k]()])),
+        zenSizes:Object.fromEntries(Object.keys(zenG).map(k=>[k,zenG[k]()])),
+        shapes:[...shapes]
+      };
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildAnnouncementEditor(data,def,path,onChange){
+  const activeSw=makeSwitch(data.active,'Publish Announcement','Show this announcement banner/popup to players within the scheduled window.');
+  const idInput=h('input',{className:'input mono',value:data.id??'',placeholder:'e.g. notice-2026-12-14'});
+  const titleInput=h('input',{className:'input',value:data.title??'',placeholder:'e.g. New Calm Themes Out Now!'});
+  const msgInput=h('textarea',{className:'textarea',value:data.message??'',placeholder:'Write a calm, clear message for players...'});
+  const startInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.startAt)});
+  const endInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.endAt)});
+
+  const statusPill=h('span');
+  const prevTitle=h('div',{style:{fontWeight:800,fontSize:'16px',marginBottom:'6px'}});
+  const prevMsg=h('div',{style:{fontSize:'13px',color:'#5E7890',lineHeight:1.45,whiteSpace:'pre-wrap'}});
+  const prevWin=h('div',{style:{fontSize:'11px',color:'#5E7890',marginTop:'10px'}});
+
+  const sync=()=>{
+    const on=activeSw.get();
+    const now=Date.now();
+    const sMs=startInput.value?new Date(startInput.value).getTime():null;
+    const eMs=endInput.value?new Date(endInput.value).getTime():null;
+    let label='INACTIVE',cls='pill-muted';
+    if(on){
+      if(sMs&&now<sMs){label='SCHEDULED';cls='pill-blue'}
+      else if(eMs&&now>eMs){label='EXPIRED';cls='pill-amber'}
+      else{label='LIVE NOW';cls='pill-green'}
+    }
+    statusPill.className='pill '+cls;
+    statusPill.textContent=label;
+    prevTitle.textContent=titleInput.value||'Announcement Title';
+    prevMsg.textContent=msgInput.value||'Your message preview will appear here...';
+    prevWin.textContent=`Window: ${startInput.value?new Date(startInput.value).toLocaleString():'Immediate'} → ${endInput.value?new Date(endInput.value).toLocaleString():'No end date'}`;
+  };
+  sync();
+
+  const genIdBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'New ID',onclick:()=>{
+    idInput.value='msg-'+new Date().toISOString().slice(0,10)+'-'+Math.random().toString(36).slice(2,6);
+    sync();onChange();
+  }});
+
+  const extra=buildExtraFieldsBlock(data,['id','title','message','active','startAt','endAt'],path,def);
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'grid cols-2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'Announcement Editor'}),h('p',{className:'card-desc',textContent:'Change the ID whenever you want players who dismissed an earlier notice to see the new one.'})),
+          statusPill
+        ),
+        h('div',{className:'stack',style:{gap:'12px'}},
+          activeSw.el,
+          h('div',{className:'field'},h('label',{className:'field-label'},'Announcement ID',genIdBtn),idInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Title'}),titleInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Message'}),msgInput),
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},
+              h('label',{className:'field-label'},'Start At',h('button',{type:'button',className:'btn-ghost field-hint',textContent:'Clear',onclick:()=>{startInput.value='';sync();onChange()}})),
+              startInput
+            ),
+            h('div',{className:'field'},
+              h('label',{className:'field-label'},'End At',h('button',{type:'button',className:'btn-ghost field-hint',textContent:'Clear',onclick:()=>{endInput.value='';sync();onChange()}})),
+              endInput
+            )
+          )
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Mobile Popup Preview'}),h('p',{className:'card-desc',textContent:'Real-time preview of what players see at launch.'}))),
+        h('div',{className:'phone-preview'},
+          h('div',{className:'phone-modal'},
+            h('div',{style:{display:'inline-block',padding:'3px 9px',borderRadius:'99px',background:'rgba(31,158,147,.12)',color:'#1F9E93',fontSize:'11px',fontWeight:800,marginBottom:'8px'},textContent:'Notice'}),
+            prevTitle,
+            prevMsg,
+            prevWin,
+            h('div',{style:{marginTop:'14px',background:'#1F9E93',color:'#fff',textAlign:'center',padding:'10px',borderRadius:'99px',fontWeight:800,fontSize:'13px'},textContent:'Got It'})
+          )
+        )
+      )
+    ),
+    extra?.el
+  );
+  root.addEventListener('input',()=>{sync();onChange()});
+  root.addEventListener('change',()=>{sync();onChange()});
+
+  return {
+    el:root,
+    get:()=>{
+      const out={
+        id:idInput.value,
+        title:titleInput.value,
+        message:msgInput.value,
+        active:activeSw.get(),
+        startAt:startInput.value?F.Timestamp.fromDate(new Date(startInput.value)):null,
+        endAt:endInput.value?F.Timestamp.fromDate(new Date(endInput.value)):null
+      };
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+function buildDailyDocEditor(data,def,path,onChange,dateStr){
+  const enabledSw=makeSwitch(data.enabled,'Enable Daily Puzzle','When enabled, players playing on this date use these overrides.');
+  const seedInput=h('input',{className:'input mono',value:data.seed??`daily-${dateStr}`});
+  const tierSel=h('select',{className:'select'},...['easy','medium','hard','very_hard'].map(t=>new Option(t.replace('_',' ').toUpperCase(),t)));
+  tierSel.value=data.tier||'medium';
+  const rewardN=makeNumInput(data.rewardCoins,true,path+'.rewardCoins');
+  const extra=buildExtraFieldsBlock(data,['seed','tier','rewardCoins','enabled'],path,def);
+
+  const randSeed=h('button',{type:'button',className:'btn btn-sm',textContent:'Randomize',onclick:()=>{
+    seedInput.value=`daily-${dateStr}-${Math.random().toString(36).slice(2,6)}`;onChange();
+  }});
+  const resetSeed=h('button',{type:'button',className:'btn btn-sm',textContent:'Default Seed',onclick:()=>{
+    seedInput.value=`daily-${dateStr}`;onChange();
+  }});
+
+  const root=h('div',{className:'stack'},
+    h('div',{className:'card'},
+      h('div',{className:'card-header'},
+        h('div',{},h('h3',{className:'card-title',textContent:`Daily Puzzle Config (${dateStr})`}),h('p',{className:'card-desc',textContent:'Configure deterministic seed, difficulty tier and coin reward.'})),
+        h('span',{className:'pill '+(data.enabled?'pill-green':'pill-muted'),textContent:data.enabled?'Enabled':'Disabled'})
+      ),
+      h('div',{className:'stack',style:{gap:'14px'}},
+        enabledSw.el,
+        h('div',{className:'field'},
+          h('label',{className:'field-label'},'Board Seed',h('div',{className:'row',style:{gap:'6px'}},resetSeed,randSeed)),
+          seedInput
+        ),
+        h('div',{className:'grid cols-2',style:{gap:'12px'}},
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Difficulty Tier'}),tierSel),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Reward Coins'}),rewardN.el)
+        )
+      )
+    ),
+    extra?.el
+  );
+  root.addEventListener('input',onChange);
+  root.addEventListener('change',()=>{
+    const pill=root.querySelector('.pill');
+    if(pill){const on=enabledSw.get();pill.className='pill '+(on?'pill-green':'pill-muted');pill.textContent=on?'Enabled':'Disabled';}
+    onChange();
+  });
+
+  return {
+    el:root,
+    get:()=>{
+      const out={seed:seedInput.value,tier:tierSel.value,rewardCoins:rewardN.get(),enabled:enabledSw.get()};
+      extra?.getInto(out);
+      return out;
+    }
+  };
+}
+
+const SECTION_BUILDERS={
+  'config/app':buildAppEditor,
+  'config/economy':buildEconomyEditor,
+  'config/ads':buildAdsEditor,
+  'config/features':buildFeaturesEditor,
+  'config/shop':buildShopEditor,
+  'config/levels':buildLevelsEditor,
+  'config/announcement':buildAnnouncementEditor
+};
+
+async function editor(path,def,box,opts={}){
+  setDirtyBar(0);
+  activeDirtyCheck=null;
+  box.replaceChildren(h('div',{className:'skeleton'}));
+  const snap=await F.getDoc(ref(path));
+  const old=snap.data()??{};
+  const data=merge(def,snap.data());
+  for(const k of ['themes','arrowSkins']){
+    def[k]?.forEach(x=>{if(!data[k].some(y=>y.id===x.id))data[k].push({...x})});
+  }
+
+  const badge=$('doc-badge');
+  badge.className='pill '+(snap.exists()?'pill-green':'pill-amber');
+  badge.textContent=snap.exists()?`${path} • saved`:`${path} • defaults (unsaved)`;
+  badge.classList.remove('hidden');
+
+  const computeDiff=()=>{
+    const next=form.get();
+    const a=flat(old),b=flat(next);
+    const keys=Object.keys({...a,...b}).filter(k=>a[k]!==b[k]);
+    return {next,a,b,keys};
+  };
+  let baseline=null;
+  const computeUnsaved=()=>{
+    if(!baseline)return 0;
+    const next=form.get(), b=flat(next);
+    return Object.keys({...baseline,...b}).filter(k=>baseline[k]!==b[k]).length;
+  };
+
+  const doSave=run(async()=>{
+    const {next,a,b,keys}=computeDiff();
+    if(!keys.length)return toast('Kuch badla nahi — already up to date.');
+    const diffBody=h('div',{className:'stack'},
+      h('p',{style:{margin:0},textContent:`Review ${keys.length} field change${keys.length>1?'s':''} for ${path}:`}),
+      h('div',{className:'diff-list'},...keys.slice(0,30).map(k=>h('div',{className:'diff-row'},
+        h('b',{className:'mono',textContent:k}),
+        h('div',{className:'diff-vals'},
+          h('span',{className:'diff-old',textContent:String(a[k]??'undefined')}),
+          h('span',{textContent:'→'}),
+          h('span',{className:'diff-new',textContent:String(b[k]??'undefined')})
+        )
+      ))),
+      keys.length>30?h('div',{className:'field-hint',textContent:`+${keys.length-30} more fields...`}):null
+    );
+    const ok=await confirmAction({title:'Confirm Save Changes',message:diffBody,confirmText:'Save to Firestore'});
+    if(!ok)return;
+    const text=side=>keys.map(k=>k+': '+side[k]).join('\n').slice(0,500);
+    await F.setDoc(ref(path),next);
+    await log('update '+path,{oldValue:text(a),newValue:text(b)});
+    toast(`${path} saved successfully`,'ok');
+    setDirtyBar(0);
+    await editor(path,def,box,opts);
+    opts.onSaved?.();
+  });
+
+  const doDelete=run(async()=>{
+    const ok=await confirmAction({
+      title:'Reset to App Defaults?',
+      message:`Delete "${path}" from Firestore? The game will revert to its built-in defaults for this config.`,
+      confirmText:'Delete Document',
+      confirmClass:'btn-danger'
+    });
+    if(!ok)return;
+    await F.deleteDoc(ref(path));
+    await log('delete '+path);
+    toast(`${path} deleted (using app defaults)`,'warn');
+    setDirtyBar(0);
+    await editor(path,def,box,opts);
+    opts.onSaved?.();
+  });
+
+  const onChange=()=>{
+    try{
+      setDirtyBar(computeUnsaved(),doSave,()=>editor(path,def,box,opts),doDelete,snap.exists());
+    }catch(_){
+      setDirtyBar(1,doSave,()=>editor(path,def,box,opts),doDelete,snap.exists());
+    }
+  };
+
+  const builder=SECTION_BUILDERS[path]||(opts.dailyDate?(d,df,p,oc)=>buildDailyDocEditor(d,df,p,oc,opts.dailyDate):null);
+  const form=builder?builder(data,def,path,onChange):genericField('',data,def,path);
+  try{baseline=flat(form.get())}catch(_){baseline=flat(data)}
+
+  const actionRow=h('div',{className:'card',style:{padding:'14px 18px'}},
+    h('div',{className:'row',style:{justifyContent:'space-between'}},
+      h('div',{className:'row'},
+        h('span',{className:'mono muted',textContent:path}),
+        snap.exists()?h('span',{className:'pill pill-green',textContent:'Saved in Firestore'}):h('span',{className:'pill pill-amber',textContent:'Using Defaults'})
+      ),
+      h('div',{className:'row'},
+        snap.exists()?h('button',{type:'button',className:'btn btn-danger',onclick:doDelete},svg(ICONS.trash,14),h('span',{textContent:'Reset to Default'})):null,
+        h('button',{type:'button',className:'btn btn-primary',onclick:doSave},svg(ICONS.check,15),h('span',{textContent:snap.exists()?'Save Changes':'Initialize & Save'}))
+      )
+    )
+  );
+
+  if(opts.prepend)box.replaceChildren(opts.prepend,form.el,actionRow);
+  else box.replaceChildren(form.el,actionRow);
+
+  onChange();
+  activeDirtyCheck=()=>{try{return computeUnsaved()}catch(_){return 0}};
+}
+
+// Player Inspector Card
+async function playerCard(uid,onMutate){
+  const card=h('div',{className:'card'});
+  const draw=async()=>{
+    card.replaceChildren(h('div',{className:'skeleton',style:{height:'160px'}}));
+    const snap=await F.getDoc(ref('players/'+uid));
+    const p=snap.data();
+    if(!p){
+      card.replaceChildren(
+        h('div',{style:{textAlign:'center',padding:'24px'}},
+          h('b',{textContent:'Player nahi mila'}),
+          h('div',{className:'mono muted',style:{marginTop:'6px'},textContent:uid})
+        )
+      );
+      return;
+    }
+    const gifts=(await F.getDocs(col('players',uid,'gifts'))).docs.map(d=>({id:d.id,...d.data()}));
+
+    const coinsInput=h('input',{className:'input num',type:'number',placeholder:'Coins (1 - 100000)',min:1,max:100000});
+    const msgInput=h('input',{className:'input',placeholder:'Message (max 300 chars)',maxLength:300});
+    const msgCount=h('span',{className:'field-hint num',textContent:'0/300'});
+    msgInput.oninput=()=>{msgCount.textContent=`${msgInput.value.length}/300`};
+
+    const quickCoins=[50,100,250,500,1000].map(amt=>h('button',{
+      type:'button',className:'btn btn-sm',textContent:`+${amt}`,
+      onclick:()=>{coinsInput.value=amt}
+    }));
+
+    const copyBtn=h('button',{type:'button',className:'btn btn-sm',onclick:()=>{
+      navigator.clipboard?.writeText(uid);toast('UID copied','ok');
+    }},svg(ICONS.copy,13),h('span',{textContent:'Copy UID'}));
+
+    const banBtn=h('button',{
+      type:'button',className:'btn btn-sm '+(p.banned?'btn-primary':'btn-danger'),
+      onclick:run(async()=>{
+        const ok=await confirmAction({
+          title:p.banned?'Unban Player?':'Ban Player?',
+          message:`Are you sure you want to ${p.banned?'unban':'ban'} player "${uid}"?`,
+          confirmText:p.banned?'Unban Player':'Ban Player',
+          confirmClass:p.banned?'btn-primary':'btn-danger'
+        });
+        if(!ok)return;
+        await F.updateDoc(ref('players/'+uid),{banned:!p.banned});
+        await log(p.banned?'unban_player':'ban_player',{targetUid:uid});
+        toast(p.banned?'Player unbanned':'Player banned','ok');
+        await draw();
+        onMutate?.({banned:!p.banned});
+      })
+    },svg(ICONS.shield,14),h('span',{textContent:p.banned?'Unban Player':'Ban Player'}));
+
+    const sendGiftBtn=h('button',{
+      type:'button',className:'btn btn-primary',
+      onclick:run(async()=>{
+        const n=Number(coinsInput.value);
+        if(!Number.isInteger(n)||n<1||n>100000)return toast('Coins 1 se 100000 tak integer hona chahiye','err');
+        const message=msgInput.value||'Gift';
+        const ok=await confirmAction({
+          title:'Confirm Gift Dispatch',
+          message:`Send ${n} coins to "${uid}" with message "${message}"?`,
+          confirmText:`Send ${n} Coins`
+        });
+        if(!ok)return;
+        await F.addDoc(col('players',uid,'gifts'),{coins:n,message,claimed:false});
+        await log('send_gift',{targetUid:uid,newValue:String(n)});
+        toast(`${n} coins gift bhej diya!`,'ok');
+        await draw();
+      })
+    },svg(ICONS.gift,15),h('span',{textContent:'Send Gift'}));
+
+    const knownKeys=new Set(['level','coins','versionCode','lastSeen','createdAt','banned']);
+    const extraPairs=Object.entries(p).filter(([k])=>!knownKeys.has(k));
+
+    card.replaceChildren(
+      h('div',{className:'card-header'},
+        h('div',{style:{minWidth:0}},
+          h('div',{className:'row',style:{gap:'8px',marginBottom:'4px'}},
+            h('span',{className:'pill '+(p.banned?'pill-red':'pill-green'),textContent:p.banned?'BANNED':'ACTIVE'}),
+            h('span',{className:'pill pill-muted',textContent:`v${p.versionCode??'?'}`})
+          ),
+          h('div',{className:'mono',style:{fontWeight:700,wordBreak:'break-all'},textContent:uid})
+        ),
+        h('div',{className:'row',style:{gap:'6px'}},copyBtn,banBtn)
+      ),
+      h('div',{className:'grid cols-2',style:{gap:'10px',marginBottom:'16px'}},
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Journey Level'}),h('b',{className:'num',style:{fontSize:'20px'},textContent:String(p.level??'-')})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Coins Balance'}),h('b',{className:'num',style:{fontSize:'20px',color:'var(--gold)'},textContent:String(p.coins??0)})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Last Seen'}),h('div',{style:{fontSize:'12.5px',fontWeight:700},textContent:when(p.lastSeen)})),
+        h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Joined'}),h('div',{style:{fontSize:'12.5px',fontWeight:700},textContent:when(p.createdAt)}))
+      ),
+      extraPairs.length?h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)',marginBottom:'16px'}},
+        h('div',{className:'field-hint',style:{marginBottom:'8px'},textContent:'Other Profile Fields'}),
+        h('div',{className:'grid cols-2',style:{gap:'6px'}},...extraPairs.map(([k,v])=>h('div',{style:{fontSize:'12px'}},h('span',{className:'muted',textContent:k+': '}),h('b',{className:'mono',textContent:v?.toDate?when(v):JSON.stringify(v)}))))
+      ):null,
+      h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'16px',marginBottom:'16px'}},
+        h('h4',{style:{margin:'0 0 10px',fontSize:'14px',fontWeight:800},textContent:'Send Coin Gift'}),
+        h('div',{className:'stack',style:{gap:'10px'}},
+          h('div',{className:'row',style:{gap:'6px'}},...quickCoins),
+          coinsInput,
+          h('div',{className:'field'},h('label',{className:'field-label'},'Gift Message',msgCount),msgInput),
+          sendGiftBtn
+        )
+      ),
+      h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'14px'}},
+        h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'10px'}},
+          h('h4',{style:{margin:0,fontSize:'14px',fontWeight:800},textContent:`Gift History (${gifts.length})`})
+        ),
+        gifts.length
+          ?h('div',{className:'stack',style:{gap:'8px'}},...gifts.map(g=>h('div',{className:'row',style:{justifyContent:'space-between',padding:'9px 12px',borderRadius:'10px',background:'var(--surface-alt)',border:'1px solid var(--line)'}},
+              h('div',{},h('b',{className:'num',textContent:`+${g.coins} coins`}),h('div',{className:'field-hint',textContent:g.message||'Gift'})),
+              h('span',{className:'pill '+(g.claimed?'pill-green':'pill-amber'),textContent:g.claimed?'Claimed':'Pending'})
+            )))
+          :h('div',{className:'field-hint',textContent:'No gifts sent to this player yet.'})
+      )
+    );
+  };
+  await draw();
+  return card;
+}
+
+// Refresh sidebar live status dots & topbar live pill
+async function refreshEnvSummary(){
+  try{
+    const [appSnap,adsSnap,featSnap,annSnap,dailySnap]=await Promise.all([
+      F.getDoc(ref('config/app')),
+      F.getDoc(ref('config/ads')),
+      F.getDoc(ref('config/features')),
+      F.getDoc(ref('config/announcement')),
+      F.getDoc(ref('daily/'+todayISO()))
+    ]);
+    const appD=merge(D.app,appSnap.data());
+    const adsD=merge(D.ads,adsSnap.data());
+    const featD=merge(D.features,featSnap.data());
+    const annD=merge(D.announcement,annSnap.data());
+    const fCount=Object.values(featD).filter(Boolean).length;
+
+    envStatus={
+      maintenance:!!appD.maintenanceMode,
+      minVer:appD.minVersionCode,
+      contentVer:appD.contentVersion,
+      adsOn:!!adsD.adsEnabled,
+      featuresOn:fCount,
+      featuresTotal:Object.keys(featD).length,
+      announcementActive:!!annD.active,
+      todayDaily:dailySnap.exists()?dailySnap.data():null
+    };
+
+    const pill=$('live-pill');
+    if(envStatus.maintenance){
+      pill.className='pill pill-red';
+      pill.replaceChildren(h('span',{className:'pill-dot'}),h('span',{textContent:'Maint'}));
+    }else{
+      pill.className='pill pill-green';
+      pill.replaceChildren(h('span',{className:'pill-dot'}),h('span',{textContent:'Live'}));
+    }
+    updateNavDots();
+  }catch(_){}
+}
+
+function updateNavDots(){
+  const map={
+    app:envStatus.maintenance?'off':'live',
+    ads:envStatus.adsOn?'live':'warn',
+    announcement:envStatus.announcementActive?'live':null,
+    daily:envStatus.todayDaily?.enabled?'live':'warn'
+  };
+  document.querySelectorAll('.nav-item').forEach(btn=>{
+    const oldDot=btn.querySelector('.nav-dot');
+    if(oldDot)oldDot.remove();
+    const st=map[btn.dataset.id];
+    if(st)btn.append(h('span',{className:'nav-dot '+st}));
+  });
+}
+
+// Main Pages
+const pages={
+  async dashboard(box){
+    box.replaceChildren(h('div',{className:'grid cols-4'},...Array(4).fill(0).map(()=>h('div',{className:'skeleton'}))));
+    const day=new Date();day.setHours(0,0,0,0);
+
+    const kpiDefs=[
+      {key:'total',label:'Total Players',icon:'players',bg:'var(--teal-soft)',fg:'var(--teal)',q:[]},
+      {key:'active',label:'Active Today',icon:'features',bg:'var(--green-soft)',fg:'var(--green)',q:[F.where('lastSeen','>=',day)]},
+      {key:'new',label:'New Today',icon:'daily',bg:'var(--blue-soft)',fg:'var(--blue)',q:[F.where('createdAt','>=',day)]},
+      {key:'banned',label:'Banned Players',icon:'shield',bg:'var(--red-soft)',fg:'var(--red)',q:[F.where('banned','==',true)]}
+    ];
+
+    const [counts,logsSnap]=await Promise.all([
+      Promise.all(kpiDefs.map(async d=>{
+        try{return (await F.getCountFromServer(F.query(col('players'),...d.q))).data().count}
+        catch(_){return null}
+      })),
+      F.getDocs(F.query(col('adminLogs'),F.orderBy('time','desc'),F.limit(6))).catch(()=>({docs:[],empty:true})),
+      refreshEnvSummary()
+    ]);
+
+    const total=counts[0]||0;
+    const kpiCards=kpiDefs.map((d,i)=>{
+      const val=counts[i];
+      let foot='Live Firestore count';
+      if(i===1&&total>0&&val!==null)foot=`${((val/total)*100).toFixed(1)}% of total players`;
+      if(i===2&&val!==null)foot='Joined since 12:00 AM';
+      if(i===3&&total>0&&val!==null)foot=`${((val/total)*100).toFixed(2)}% ban rate`;
+      return h('div',{className:'kpi-card'},
+        h('div',{className:'kpi-top'},
+          h('span',{className:'kpi-label',textContent:d.label}),
+          h('div',{className:'kpi-icon',style:{background:d.bg,color:d.fg}},svg(ICONS[d.icon],17))
+        ),
+        h('div',{className:'kpi-value num',textContent:val===null?'-':val.toLocaleString()}),
+        h('div',{className:'kpi-foot',textContent:foot})
+      );
+    });
+
+    const healthRows=[
+      {label:'App Status',pill:envStatus.maintenance?['Maintenance ON','pill-red']:['Online & Healthy','pill-green'],page:'app'},
+      {label:'Min / Content Version',pill:[`v${envStatus.minVer??1} / c${envStatus.contentVer??1}`,'pill-teal'],page:'app'},
+      {label:'AdMob Monetization',pill:envStatus.adsOn?['Ads Active','pill-green']:['Ads Paused','pill-amber'],page:'ads'},
+      {label:'Feature Modules',pill:[`${envStatus.featuresOn}/${envStatus.featuresTotal||6} Enabled`,'pill-blue'],page:'features'},
+      {label:'Announcement',pill:envStatus.announcementActive?['Published','pill-green']:['Inactive','pill-muted'],page:'announcement'},
+      {label:`Today Daily (${todayISO()})`,pill:envStatus.todayDaily?.enabled?[`${envStatus.todayDaily.tier} • ${envStatus.todayDaily.rewardCoins}c`,'pill-green']:['Using App Default','pill-amber'],page:'daily'}
+    ];
+
+    const quickActions=[
+      ['app','Toggle Maintenance','Pause or restore player access'],
+      ['daily',"Schedule Today's Daily",'Set custom seed & coin reward'],
+      ['announcement','Post Announcement','Broadcast popup notice to players'],
+      ['players','Find Player & Gift','Lookup UID, ban or send coin gift'],
+      ['economy','Tune Coin Economy','Adjust prices, rewards & 7-day calendar'],
+      ['backup','Download JSON Backup','Export all config & daily documents']
+    ];
+
+    box.replaceChildren(
+      envStatus.maintenance?h('div',{className:'banner banner-danger',style:{marginBottom:'16px'}},
+        h('div',{},h('b',{textContent:'Maintenance Mode is currently ON!'}),h('div',{className:'field-hint',textContent:'Players cannot enter the game until you switch Maintenance Mode off.'})),
+        h('button',{type:'button',className:'btn btn-sm btn-primary',textContent:'Open App Settings →',onclick:()=>open('app')})
+      ):null,
+      h('div',{className:'grid cols-4',style:{marginBottom:'18px'}},...kpiCards),
+      h('div',{className:'grid cols-2'},
+        h('div',{className:'card'},
+          h('div',{className:'card-header'},
+            h('div',{},h('h3',{className:'card-title',textContent:'Live Config Health'}),h('p',{className:'card-desc',textContent:'Click any row to edit that config.'}))
+          ),
+          h('div',{className:'stack',style:{gap:'8px'}},...healthRows.map(r=>
+            h('button',{type:'button',className:'switch-row',style:{width:'100%',textAlign:'left'},onclick:()=>open(r.page)},
+              h('span',{style:{fontWeight:700,fontSize:'13.5px'},textContent:r.label}),
+              h('span',{className:'pill '+r.pill[1],textContent:r.pill[0]})
+            )
+          ))
+        ),
+        h('div',{className:'stack'},
+          h('div',{className:'card'},
+            h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Quick Actions'}),h('p',{className:'card-desc',textContent:'Jump directly to common LiveOps tasks.'}))),
+            h('div',{className:'grid cols-2',style:{gap:'10px'}},...quickActions.map(([p,t,d])=>
+              h('button',{type:'button',className:'card',style:{padding:'12px 14px',textAlign:'left',background:'var(--surface-alt)'},onclick:()=>open(p)},
+                h('div',{style:{fontWeight:800,fontSize:'13px',marginBottom:'2px'},textContent:t}),
+                h('div',{className:'field-hint',textContent:d})
+              )
+            ))
+          ),
+          h('div',{className:'card'},
+            h('div',{className:'card-header'},
+              h('div',{},h('h3',{className:'card-title',textContent:'Recent Admin Logs'})),
+              h('button',{type:'button',className:'btn btn-sm',textContent:'View All →',onclick:()=>open('logs')})
+            ),
+            logsSnap.empty
+              ?h('div',{className:'field-hint',textContent:'Abhi koi log nahi.'})
+              :h('div',{className:'stack',style:{gap:'8px'}},...logsSnap.docs.map(d=>{
+                  const l=d.data();
+                  return h('div',{className:'row',style:{justifyContent:'space-between',padding:'8px 10px',borderRadius:'10px',background:'var(--surface-alt)',fontSize:'12.5px'}},
+                    h('div',{style:{minWidth:0,flex:1}},
+                      h('b',{className:'mono',textContent:l.action}),
+                      l.targetUid?h('span',{className:'mono muted',textContent:' • '+l.targetUid}):null
+                    ),
+                    h('span',{className:'field-hint',textContent:ago(l.time)})
+                  );
+                }))
+          )
+        )
+      )
+    );
+  },
+
+  async players(box,opts={}){
+    let loaded=[];
+    let last=null;
+    let hasMore=true;
+    let filterMode='all';
+    let sortMode='lastSeen';
+
+    const searchInput=h('input',{className:'input mono',placeholder:'Search exact Player UID...',value:opts.uid||''});
+    const inspectorWrap=h('div');
+    const tbody=h('tbody');
+    const moreBtn=h('button',{type:'button',className:'btn',textContent:'Load 25 More'});
+    const countLabel=h('span',{className:'field-hint'});
+
+    const openUid=run(async uid=>{
+      if(!uid)return;
+      inspectorWrap.replaceChildren(await playerCard(uid,(patch)=>{
+        if(patch){const item=loaded.find(x=>x.id===uid);if(item)Object.assign(item,patch)}
+        renderTable();
+      }));
+      if(innerWidth<=1024)inspectorWrap.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+
+    const renderTable=()=>{
+      let list=[...loaded];
+      if(filterMode==='active')list=list.filter(x=>!x.banned);
+      if(filterMode==='banned')list=list.filter(x=>!!x.banned);
+      if(sortMode==='level')list.sort((a,b)=>(b.level||0)-(a.level||0));
+      else if(sortMode==='coins')list.sort((a,b)=>(b.coins||0)-(a.coins||0));
+      countLabel.textContent=`Showing ${list.length} of ${loaded.length} loaded`;
+      tbody.replaceChildren(...list.map(p=>
+        h('tr',{className:'clickable',onclick:()=>openUid(p.id)},
+          h('td',{},
+            h('div',{className:'mono',style:{fontWeight:700,maxWidth:'180px'},title:p.id,textContent:p.id.slice(0,14)+(p.id.length>14?'…':'')}),
+            h('div',{className:'field-hint',textContent:ago(p.lastSeen)})
+          ),
+          h('td',{className:'num'},h('b',{textContent:String(p.level??'-')})),
+          h('td',{className:'num'},h('b',{style:{color:'var(--gold)'},textContent:String(p.coins??0)})),
+          h('td',{className:'num muted',textContent:'v'+(p.versionCode??'?')}),
+          h('td',{},h('span',{className:'pill '+(p.banned?'pill-red':'pill-green'),textContent:p.banned?'BANNED':'Active'}))
+        )
+      ));
+      moreBtn.hidden=!hasMore;
+    };
+
+    const loadMore=run(async()=>{
+      moreBtn.disabled=true;
+      const s=await F.getDocs(F.query(col('players'),F.orderBy('lastSeen','desc'),...(last?[F.startAfter(last)]:[]),F.limit(25)));
+      last=s.docs.at(-1)??last;
+      hasMore=s.size===25;
+      s.forEach(d=>loaded.push({id:d.id,...d.data()}));
+      moreBtn.disabled=false;
+      renderTable();
+    });
+    moreBtn.onclick=loadMore;
+
+    const filterChips=[['all','All'],['active','Active Only'],['banned','Banned Only']].map(([id,txt])=>{
+      const b=h('button',{type:'button',className:'tab-btn'+(id===filterMode?' active':''),textContent:txt,onclick:()=>{
+        filterMode=id;
+        filterChips.forEach(c=>c.classList.toggle('active',c.dataset.id===id));
+        renderTable();
+      }});
+      b.dataset.id=id;return b;
+    });
+    const sortSel=h('select',{className:'select',style:{width:'auto'},onchange:()=>{sortMode=sortSel.value;renderTable()}},
+      new Option('Sort: Last Seen','lastSeen'),
+      new Option('Sort: Highest Level','level'),
+      new Option('Sort: Most Coins','coins')
+    );
+
+    const searchForm=h('form',{className:'card',style:{padding:'14px 18px'},onsubmit:e=>{e.preventDefault();openUid(searchInput.value.trim())}},
+      h('div',{className:'row'},
+        h('div',{style:{flex:1,minWidth:'220px'}},searchInput),
+        h('button',{type:'submit',className:'btn btn-primary',textContent:'Inspect Player'})
+      )
+    );
+
+    box.replaceChildren(
+      searchForm,
+      h('div',{className:'split-players',style:{marginTop:'16px'}},
+        h('div',{className:'stack',style:{gap:'12px'}},
+          h('div',{className:'row',style:{justifyContent:'space-between'}},
+            h('div',{className:'tabs'},...filterChips),
+            h('div',{className:'row'},countLabel,sortSel)
+          ),
+          h('div',{className:'table-wrap'},
+            h('table',{},
+              h('thead',{},h('tr',{},h('th',{textContent:'Player UID'}),h('th',{textContent:'Level'}),h('th',{textContent:'Coins'}),h('th',{textContent:'Ver'}),h('th',{textContent:'Status'}))),
+              tbody
+            )
+          ),
+          h('div',{className:'row',style:{justifyContent:'center'}},moreBtn)
+        ),
+        inspectorWrap
+      )
+    );
+
+    inspectorWrap.replaceChildren(h('div',{className:'card',style:{textAlign:'center',padding:'32px 20px'}},
+      svg(ICONS.players,32),
+      h('div',{style:{fontWeight:800,marginTop:'10px'},textContent:'Select a player or search UID'}),
+      h('div',{className:'field-hint',style:{marginTop:'4px'},textContent:'Click any row on the left to inspect stats, ban/unban, or dispatch coin gifts.'})
+    ));
+
+    await loadMore();
+    if(opts.uid)await openUid(opts.uid);
+  },
+
+  async daily(box){
+    const today=todayISO();
+    let selected=today;
+    const dateInput=h('input',{className:'input',type:'date',value:selected,style:{width:'auto'}});
+    const calStrip=h('div',{className:'cal-strip'});
+    const editorHost=h('div');
+
+    // Fetch existing daily docs so calendar strip shows live indicators
+    let existingMap={};
+    const refreshCalendar=async()=>{
+      try{
+        const s=await F.getDocs(col('daily'));
+        existingMap={};
+        s.forEach(d=>{existingMap[d.id]=d.data()});
+      }catch(_){}
+      const days=[];
+      const base=new Date();base.setHours(12,0,0,0);
+      for(let off=-1;off<13;off++){
+        const d=new Date(base);d.setDate(base.getDate()+off);
+        const iso=d.toLocaleDateString('en-CA');
+        const info=existingMap[iso];
+        const status=info?(info.enabled?'pill-green':'pill-amber'):'pill-muted';
+        const label=info?(info.enabled?info.tier:'draft'):'default';
+        days.push(h('button',{type:'button',className:'cal-day'+(iso===selected?' selected':''),onclick:()=>{selected=iso;dateInput.value=iso;loadDate(iso)}},
+          h('span',{className:'cal-dow',textContent:off===0?'TODAY':d.toLocaleDateString('en-US',{weekday:'short'})}),
+          h('span',{className:'cal-num num',textContent:String(d.getDate())}),
+          h('span',{className:'pill '+status,style:{fontSize:'10px',padding:'2px 7px'},textContent:label})
+        ));
+      }
+      calStrip.replaceChildren(...days);
+    };
+
+    const loadDate=async(dt)=>{
+      await refreshCalendar();
+      const headCard=h('div',{className:'card',style:{padding:'16px'}},
+        h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'12px'}},
+          h('div',{},h('h3',{className:'card-title',textContent:'14-Day Schedule Strip'}),h('p',{className:'card-desc',textContent:'Pick any date or use the calendar picker.'})),
+          h('div',{className:'row'},
+            h('button',{type:'button',className:'btn btn-sm',textContent:'Today',onclick:()=>{selected=today;dateInput.value=today;loadDate(today)}}),
+            dateInput
+          )
+        ),
+        calStrip
+      );
+      await editor('daily/'+dt,{seed:'daily-'+dt,tier:'medium',rewardCoins:50,enabled:false},editorHost,{
+        dailyDate:dt,
+        prepend:headCard,
+        onSaved:async()=>{await refreshCalendar();await refreshEnvSummary()}
+      });
+    };
+
+    dateInput.onchange=run(async()=>{if(dateInput.value){selected=dateInput.value;await loadDate(selected)}});
+    box.replaceChildren(editorHost);
+    await loadDate(selected);
+  },
+
+  async logs(box){
+    const s=await F.getDocs(F.query(col('adminLogs'),F.orderBy('time','desc'),F.limit(100)));
+    const raw=s.docs.map(d=>({id:d.id,...d.data()}));
+    let cat='all',q='';
+    const search=h('input',{className:'input',placeholder:'Filter by action, UID, or diff...',style:{maxWidth:'300px'}});
+    const listWrap=h('div',{className:'stack',style:{gap:'10px'}});
+
+    const catBtns=[['all','All'],['update','Updates'],['delete','Deletes'],['ban','Bans'],['gift','Gifts']].map(([id,txt])=>{
+      const b=h('button',{type:'button',className:'tab-btn'+(id===cat?' active':''),textContent:txt,onclick:()=>{
+        cat=id;catBtns.forEach(c=>c.classList.toggle('active',c.dataset.id===id));render();
+      }});
+      b.dataset.id=id;return b;
+    });
+
+    const badgeFor=act=>{
+      if(act.startsWith('update'))return 'pill-blue';
+      if(act.startsWith('delete'))return 'pill-red';
+      if(act.includes('ban'))return 'pill-amber';
+      if(act.includes('gift'))return 'pill-green';
+      return 'pill-muted';
+    };
+
+    const render=()=>{
+      const ql=q.toLowerCase();
+      const filtered=raw.filter(l=>{
+        if(cat!=='all'&&!l.action.includes(cat))return false;
+        if(ql&&!(`${l.action} ${l.targetUid||''} ${l.oldValue||''} ${l.newValue||''}`.toLowerCase().includes(ql)))return false;
+        return true;
+      });
+      if(!filtered.length){
+        listWrap.replaceChildren(h('div',{className:'card',style:{textAlign:'center',padding:'28px'}},h('div',{className:'muted',textContent:'No matching audit logs found.'})));
+        return;
+      }
+      listWrap.replaceChildren(...filtered.map(l=>
+        h('div',{className:'card',style:{padding:'14px 18px'}},
+          h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:(l.oldValue||l.newValue||l.targetUid)?'10px':'0'}},
+            h('div',{className:'row'},
+              h('span',{className:'pill '+badgeFor(l.action)+' mono',textContent:l.action}),
+              l.targetUid?h('button',{type:'button',className:'btn btn-sm mono',textContent:'UID: '+l.targetUid,onclick:()=>open('players',{uid:l.targetUid})}):null
+            ),
+            h('span',{className:'field-hint num',textContent:when(l.time)})
+          ),
+          (l.oldValue||l.newValue)?h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            l.oldValue?h('div',{className:'diff-row'},h('span',{className:'field-hint',textContent:'Before'}),h('pre',{className:'mono',style:{margin:0,whiteSpace:'pre-wrap',wordBreak:'break-word'},textContent:l.oldValue})):null,
+            l.newValue?h('div',{className:'diff-row'},h('span',{className:'field-hint',textContent:'After'}),h('pre',{className:'mono',style:{margin:0,whiteSpace:'pre-wrap',wordBreak:'break-word'},textContent:l.newValue})):null
+          ):null
+        )
+      ));
+    };
+
+    search.oninput=()=>{q=search.value;render()};
+    box.replaceChildren(
+      h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'16px'}},
+        h('div',{className:'tabs'},...catBtns),
+        search
+      ),
+      listWrap
+    );
+    render();
+  },
+
+  async backup(box){
+    const preview=h('pre',{className:'mono',style:{margin:0,maxHeight:'420px',overflow:'auto',padding:'14px',borderRadius:'12px',background:'var(--surface-alt)',border:'1px solid var(--line)'},textContent:'Click "Load Live Snapshot" to preview config & daily documents...'});
+    const stats=h('div',{className:'row',style:{gap:'8px'}});
+    let lastJson='';
+
+    const fetchSnapshot=run(async()=>{
+      const out={};
+      let cfgCount=0,dailyCount=0;
+      const [cSnap,dSnap]=await Promise.all([F.getDocs(col('config')),F.getDocs(col('daily'))]);
+      cSnap.forEach(d=>{out['config/'+d.id]=d.data();cfgCount++});
+      dSnap.forEach(d=>{out['daily/'+d.id]=d.data();dailyCount++});
+      lastJson=JSON.stringify(out,null,2);
+      stats.replaceChildren(
+        h('span',{className:'pill pill-teal',textContent:`${cfgCount} config docs`}),
+        h('span',{className:'pill pill-blue',textContent:`${dailyCount} daily docs`}),
+        h('span',{className:'pill pill-muted num',textContent:`${(lastJson.length/1024).toFixed(1)} KB`})
+      );
+      preview.textContent=lastJson;
+      return lastJson;
+    });
+
+    const downloadBackup=run(async()=>{
+      const txt=lastJson||await fetchSnapshot();
+      const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
+      const a=h('a',{href:url,download:`sukoon-backup-${todayISO()}.json`});
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);
+      toast('Backup JSON downloaded','ok');
+    });
+
+    box.replaceChildren(
+      h('div',{className:'card'},
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:'Firestore Config & Daily Backup'}),h('p',{className:'card-desc',textContent:'Exports all documents in "config" and "daily" collections as formatted JSON.'})),
+          h('div',{className:'row'},
+            h('button',{type:'button',className:'btn',textContent:'Load Preview',onclick:fetchSnapshot}),
+            h('button',{type:'button',className:'btn',onclick:run(async()=>{const txt=lastJson||await fetchSnapshot();await navigator.clipboard?.writeText(txt);toast('JSON copied to clipboard','ok')})},svg(ICONS.copy,14),h('span',{textContent:'Copy JSON'})),
+            h('button',{type:'button',className:'btn btn-primary',onclick:downloadBackup},svg(ICONS.backup,14),h('span',{textContent:'Download Backup'}))
+          )
+        ),
+        stats,
+        h('div',{style:{marginTop:'14px'}},preview)
+      )
+    );
+  }
+};
+
+for(const k of Object.keys(D))pages[k]=box=>editor('config/'+k,D[k],box,{onSaved:refreshEnvSummary});
+
+// Navigation & Quick Command Palette (Ctrl+K)
+const allPagesFlat=NAV_GROUPS.flatMap(g=>g.items);
+let currentOpts={};
+
+function toggleMobileMenu(force){
+  const sb=$('sidebar'),bd=$('sidebar-backdrop');
+  const openState=force!==undefined?force:!sb.classList.contains('open');
+  sb.classList.toggle('open',openState);
+  bd.classList.toggle('open',openState);
+}
+$('mobile-menu-btn').onclick=()=>toggleMobileMenu(true);
+$('sidebar-backdrop').onclick=()=>toggleMobileMenu(false);
+
+async function open(name,opts={}){
+  if(activeDirtyCheck&&activeDirtyCheck()>0&&name!==activePage){
+    const leave=await confirmAction({
+      title:'Unsaved Changes',
+      message:'You have unsaved edits on this page. Discard them and switch?',
+      confirmText:'Discard & Switch',
+      confirmClass:'btn-danger'
+    });
+    if(!leave)return;
+  }
+  activeDirtyCheck=null;
+  setDirtyBar(0);
+  $('doc-badge').classList.add('hidden');
+  toggleMobileMenu(false);
+
+  activePage=name;
+  currentOpts=opts;
+  const meta=allPagesFlat.find(x=>x.id===name)||{label:name,sub:''};
+  $('page-title').textContent=meta.label;
+  $('page-sub').textContent=meta.sub;
+
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.id===name));
+
+  const box=$('box');
+  box.replaceChildren(h('div',{className:'skeleton'}));
+  try{
+    await pages[name](box,opts);
+  }catch(e){
+    box.replaceChildren(h('div',{className:'card'},h('b',{style:{color:'var(--red)'},textContent:'Load Error: '+(e?.message||e)})));
+  }
+}
+
+$('refresh-btn').onclick=()=>open(activePage,currentOpts);
+
+function openQuickJump(){
+  const input=h('input',{className:'input',placeholder:'Type section name OR paste Player UID...'});
+  const list=h('div',{className:'stack',style:{gap:'6px'}});
+  let modalCtrl;
+
+  const renderList=()=>{
+    const q=input.value.trim();
+    const ql=q.toLowerCase();
+    const matches=allPagesFlat.filter(p=>p.label.toLowerCase().includes(ql)||p.id.toLowerCase().includes(ql)||p.sub.toLowerCase().includes(ql));
+    const items=[];
+    if(q.length>=4){
+      items.push(h('button',{type:'button',className:'switch-row',onclick:()=>{modalCtrl.close();open('players',{uid:q})}},
+        h('div',{},h('b',{textContent:`Inspect Player "${q}"`}),h('div',{className:'field-hint',textContent:'Jump straight to Players & Gifts'})),
+        h('span',{className:'pill pill-teal',textContent:'Player UID'})
+      ));
+    }
+    matches.forEach(m=>{
+      items.push(h('button',{type:'button',className:'switch-row',onclick:()=>{modalCtrl.close();open(m.id)}},
+        h('div',{className:'row',style:{gap:'10px'}},
+          svg(ICONS[m.icon],16),
+          h('div',{},h('b',{textContent:m.label}),h('div',{className:'field-hint',textContent:m.sub}))
+        ),
+        h('span',{className:'pill pill-muted',textContent:'Go →'})
+      ));
+    });
+    list.replaceChildren(...items);
+  };
+  input.oninput=renderList;
+  renderList();
+  modalCtrl=openModal({title:'Quick Jump & Player Lookup',body:[input,list],confirmText:'',cancelText:'Close'});
+  setTimeout(()=>input.focus(),40);
+}
+$('quick-jump').onclick=openQuickJump;
+window.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+    if($('app-shell').classList.contains('hidden'))return;
+    e.preventDefault();openQuickJump();
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    if($('app-shell').classList.contains('hidden')||!activeSaveAction)return;
+    e.preventDefault();activeSaveAction();
+  }
+});
+
+// Build Sidebar Nav
+function buildSidebarNav(){
+  $('nav').replaceChildren(...NAV_GROUPS.map(g=>
+    h('div',{className:'nav-group'},
+      h('div',{className:'nav-group-label',textContent:g.label}),
+      ...g.items.map(it=>
+        h('button',{type:'button',className:'nav-item',dataset:{id:it.id},onclick:()=>open(it.id)},
+          h('span',{className:'nav-item-main'},svg(ICONS[it.icon],17),h('span',{className:'truncate',textContent:it.label}))
+        )
+      )
+    )
+  ));
+}
+buildSidebarNav();
+
+// Auth Wiring
+$('login-btn').onclick=run(async()=>{
+  $('auth-error').classList.add('hidden');
+  await A.signInWithPopup(auth,new A.GoogleAuthProvider());
+});
+$('logout-btn').onclick=run(()=>A.signOut(auth));
+
 A.onAuthStateChanged(auth,run(async()=>{
- $('nav').replaceChildren();$('box').replaceChildren();$('login').hidden=!!auth.currentUser;
- if(!auth.currentUser)return;
- try{await F.getDocs(F.query(col('adminLogs'),F.limit(1)))}
- catch(e){await A.signOut(auth);return toast(e.code==='permission-denied'?'Ye account admin nahi hai':e.message)}
- for(const n of ['dashboard',...Object.keys(D),'daily','players','logs','backup'])$('nav').append(btn(n,()=>open(n)));
- $('nav').append(btn('logout',()=>A.signOut(auth)));
- await open('dashboard');
+  const user=auth.currentUser;
+  if(!user){
+    $('app-shell').classList.add('hidden');
+    $('auth-view').classList.remove('hidden');
+    setDirtyBar(0);
+    return;
+  }
+
+  try{
+    await F.getDocs(F.query(col('adminLogs'),F.limit(1)));
+  }catch(e){
+    await A.signOut(auth);
+    const msg=e.code==='permission-denied'?'Ye Google account admin allowlist mein nahi hai.':'Auth verify failed: '+e.message;
+    $('auth-error').textContent=msg;
+    $('auth-error').classList.remove('hidden');
+    toast(msg,'err');
+    return;
+  }
+
+  $('user-name').textContent=user.displayName||'Sukoon Admin';
+  $('user-email').textContent=user.email||user.uid;
+  const av=$('user-avatar');
+  if(user.photoURL)av.replaceChildren(h('img',{src:user.photoURL,alt:'Admin'}));
+  else av.textContent=(user.displayName||user.email||'A')[0].toUpperCase();
+
+  $('auth-view').classList.add('hidden');
+  $('app-shell').classList.remove('hidden');
+  await open('dashboard');
 }));
 </script>
 </body>
