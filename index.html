@@ -683,6 +683,7 @@ const ICONS={
   players:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   logs:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
   backup:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  customLevels:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -767,7 +768,15 @@ const D={
     startingCoins:50,startingHints:3,startingErasers:1,maxHearts:3,keepGoingHearts:2,
     COIN_PRICES:{keepGoing:80,hint:40,eraser:100},
     REWARDS:{winBase:10,perStar:5,dailyWin:50,milestoneBonus:20,zenWin:5},
-    DAILY_REWARDS:[20,30,40,50,60,80,150].map((coins,i)=>({day:i+1,coins,hints:i===6?1:0})),
+    DAILY_REWARDS:[
+      {day:1,coins:20,hints:0},
+      {day:2,coins:30,hints:0},
+      {day:3,coins:40,hints:1},
+      {day:4,coins:50,hints:0},
+      {day:5,coins:60,hints:0},
+      {day:6,coins:80,hints:1},
+      {day:7,coins:150,hints:3}
+    ],
     themePrices:{mist:0,mint:120,ocean:180,sakura:220,lavender:260,night:300},
     arrowSkinPrices:{classic:0,ribbon:150,neon:250,candy:320},
     achievementRewards:{first_clear:25,five_clears:40,twenty_five:80,hundred:200,perfect_five:60,zen_five:50,daily_three:75,garden_three:60,arrows_hundred:70,collector:90}
@@ -803,7 +812,8 @@ const NAV_GROUPS=[
   ]},
   {label:'LiveOps & Users',items:[
     {id:'daily',label:'Daily Puzzles',sub:'Schedule seeds, difficulty tiers & rewards by date',icon:'daily'},
-    {id:'players',label:'Players & Gifts',sub:'Inspect players, ban/unban & send coin gifts',icon:'players'}
+    {id:'customLevels',label:'Custom Levels',sub:'Manage levels/{id} overrides (reserved in app)',icon:'customLevels'},
+    {id:'players',label:'Players & Gifts',sub:'Inspect players, edit profile, ban/unban & gifts',icon:'players'}
   ]},
   {label:'System',items:[
     {id:'logs',label:'Audit Logs',sub:'Full history of admin edits, bans & gifts',icon:'logs'},
@@ -869,16 +879,19 @@ function openModal({title,body,confirmText='Confirm',confirmClass='btn-primary',
   return {close};
 }
 
-function confirmAction({title,message,confirmText='Confirm',confirmClass='btn-primary'}){
+function confirmAction({title,message,confirmText='Confirm',confirmClass='btn-primary',withReason=false,reasonPlaceholder='Optional reason / note for audit log (max 1000 chars)'}){
   return new Promise(resolve=>{
     let settled=false;
     const root=$('modal-root');
-    const finish=val=>{if(!settled){settled=true;root.classList.add('hidden');root.replaceChildren();window.removeEventListener('keydown',onKey);resolve(val)}};
+    const reasonEl=withReason?h('input',{className:'input',placeholder:reasonPlaceholder,maxLength:1000}):null;
+    const finish=val=>{if(!settled){settled=true;root.classList.add('hidden');root.replaceChildren();window.removeEventListener('keydown',onKey);resolve(withReason?(val?{ok:true,details:reasonEl.value.trim().slice(0,1000)}:{ok:false,details:''}):val)}};
     const onKey=e=>{if(e.key==='Escape')finish(false)};
     window.addEventListener('keydown',onKey);
+    const bodyNodes=[typeof message==='string'?h('p',{style:{margin:0},textContent:message}):message];
+    if(reasonEl)bodyNodes.push(h('div',{className:'field',style:{marginTop:'6px'}},h('label',{className:'field-label',textContent:'Audit Log Note (optional)'}),reasonEl));
     const card=h('div',{className:'modal-card'},
       h('div',{className:'modal-head'},h('h3',{textContent:title}),h('button',{type:'button',className:'btn btn-ghost btn-icon',onclick:()=>finish(false)},svg(ICONS.close,16))),
-      h('div',{className:'modal-body'},typeof message==='string'?h('p',{style:{margin:0},textContent:message}):message),
+      h('div',{className:'modal-body'},...bodyNodes),
       h('div',{className:'modal-foot'},
         h('button',{type:'button',className:'btn',textContent:'Cancel',onclick:()=>finish(false)}),
         h('button',{type:'button',className:'btn '+confirmClass,textContent:confirmText,onclick:()=>finish(true)})
@@ -892,13 +905,17 @@ function confirmAction({title,message,confirmText='Confirm',confirmClass='btn-pr
 
 // Generic Input Builders (for both structured UI and any extra unknown Firestore keys)
 function makeNumInput(val,whole,path,opts={}){
-  const i=h('input',{className:'input num',type:'number',min:opts.min??0,step:whole?1:(opts.step??.01),value:val});
-  if(opts.max!==undefined)i.max=opts.max;
+  const minBound=opts.min??0, maxBound=opts.max;
+  const i=h('input',{className:'input num',type:'number',min:minBound,step:whole?1:(opts.step??.01),value:val});
+  if(maxBound!==undefined)i.max=maxBound;
   return {
     el:i,
     get:()=>{
       const n=Number(i.value);
-      if(i.value===''||!(n>=0)||(whole&&!Number.isInteger(n)))throw Error(path+': sahi number likho');
+      if(i.value===''||!Number.isFinite(n)||n<minBound||(maxBound!==undefined&&n>maxBound)||(whole&&!Number.isInteger(n))){
+        const range=maxBound!==undefined?` (${minBound}..${maxBound})`:` (>= ${minBound})`;
+        throw Error(path+': sahi number likho'+range);
+      }
       return n;
     }
   };
@@ -997,10 +1014,10 @@ function buildExtraFieldsBlock(data,handledKeys,path,def){
 function buildAppEditor(data,def,path,onChange){
   const getters={};
   const maintSw=makeSwitch(data.maintenanceMode,'Maintenance Mode','Pause game access and show maintenance notice to all players.');
-  const msg=h('textarea',{className:'textarea',value:data.maintenanceMessage??'',placeholder:'Message shown when maintenance mode is active'});
-  const minVer=makeNumInput(data.minVersionCode,true,path+'.minVersionCode',{min:1});
-  const contentVer=makeNumInput(data.contentVersion,true,path+'.contentVersion',{min:1});
-  const url=h('input',{className:'input',type:'url',value:data.updateUrl??'',placeholder:'https://play.google.com/store/apps/details?id=...'});
+  const msg=h('textarea',{className:'textarea',maxLength:500,value:data.maintenanceMessage??'',placeholder:'Message shown when maintenance mode is active (max 500 chars)'});
+  const minVer=makeNumInput(data.minVersionCode,true,path+'.minVersionCode',{min:0});
+  const contentVer=makeNumInput(data.contentVersion,true,path+'.contentVersion',{min:0});
+  const url=h('input',{className:'input',type:'url',maxLength:500,value:data.updateUrl??'',placeholder:'https://play.google.com/store/apps/details?id=...'});
 
   const previewTitle=h('div',{style:{fontWeight:800,fontSize:'15px',marginBottom:'6px'}});
   const previewText=h('div',{style:{fontSize:'12.5px',color:'#5E7890',lineHeight:1.45}});
@@ -1093,17 +1110,19 @@ function buildAppEditor(data,def,path,onChange){
 
 function buildEconomyEditor(data,def,path,onChange){
   const stockKeys=['startingCoins','startingHints','startingErasers','maxHearts','keepGoingHearts'];
+  const stockBounds={startingCoins:[0,100000],startingHints:[0,1000],startingErasers:[0,1000],maxHearts:[1,10],keepGoingHearts:[1,10]};
   const stockLabels={startingCoins:'Starting Coins',startingHints:'Starting Hints',startingErasers:'Starting Erasers',maxHearts:'Max Hearts',keepGoingHearts:'Keep Going Hearts'};
   const stockG={};
   const stockEls=stockKeys.map(k=>{
-    const ni=makeNumInput(data[k],true,path+'.'+k);
+    const [mn,mx]=stockBounds[k];
+    const ni=makeNumInput(data[k],true,path+'.'+k,{min:mn,max:mx});
     stockG[k]=ni.get;
     return h('div',{className:'field'},h('label',{className:'field-label',textContent:stockLabels[k]}),ni.el);
   });
 
   const priceG={};
   const priceEls=Object.keys(data.COIN_PRICES||{}).map(k=>{
-    const ni=makeNumInput(data.COIN_PRICES[k],true,path+'.COIN_PRICES.'+k);
+    const ni=makeNumInput(data.COIN_PRICES[k],true,path+'.COIN_PRICES.'+k,{min:0,max:100000});
     priceG[k]=ni.get;
     return h('div',{className:'field'},h('label',{className:'field-label',textContent:k+' (Coins)'}),ni.el);
   });
@@ -1111,15 +1130,15 @@ function buildEconomyEditor(data,def,path,onChange){
   const rewardG={};
   const rewardLabels={winBase:'Win Base Coins',perStar:'Per Star Bonus',dailyWin:'Daily Puzzle Win',milestoneBonus:'Milestone Bonus',zenWin:'Zen Mode Win'};
   const rewardEls=Object.keys(data.REWARDS||{}).map(k=>{
-    const ni=makeNumInput(data.REWARDS[k],true,path+'.REWARDS.'+k);
+    const ni=makeNumInput(data.REWARDS[k],true,path+'.REWARDS.'+k,{min:0,max:100000});
     rewardG[k]=ni.get;
     return h('div',{className:'field'},h('label',{className:'field-label',textContent:rewardLabels[k]||k}),ni.el);
   });
 
   const dailyG=(data.DAILY_REWARDS||[]).map((d,idx)=>{
-    const dayN=makeNumInput(d.day,true,`${path}.DAILY_REWARDS.${idx}.day`,{min:1});
-    const coinsN=makeNumInput(d.coins,true,`${path}.DAILY_REWARDS.${idx}.coins`);
-    const hintsN=makeNumInput(d.hints,true,`${path}.DAILY_REWARDS.${idx}.hints`);
+    const dayN=makeNumInput(d.day,true,`${path}.DAILY_REWARDS.${idx}.day`,{min:1,max:31});
+    const coinsN=makeNumInput(d.coins,true,`${path}.DAILY_REWARDS.${idx}.coins`,{min:0,max:100000});
+    const hintsN=makeNumInput(d.hints,true,`${path}.DAILY_REWARDS.${idx}.hints`,{min:0,max:100});
     const card=h('div',{className:'card',style:{padding:'14px',background:'var(--surface-alt)'}},
       h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'10px'}},
         h('span',{className:'pill pill-teal',textContent:`Day ${d.day}`}),
@@ -1258,9 +1277,9 @@ function buildAdsEditor(data,def,path,onChange){
   const inter=makeSwitch(data.interstitialOn,'Interstitial Ads','Full-screen ad shown strictly between levels.');
   const rew=makeSwitch(data.rewardedOn,'Rewarded Video Ads','Opt-in ads for Double Coins, Free Hints, Erasers & Keep Going.');
 
-  const every=makeNumInput(data.interstitialEvery,true,path+'.interstitialEvery',{min:0});
-  const gap=makeNumInput(data.interstitialMinGapSec,true,path+'.interstitialMinGapSec',{min:0});
-  const first=makeNumInput(data.firstInterstitialLevel,true,path+'.firstInterstitialLevel',{min:1});
+  const every=makeNumInput(data.interstitialEvery,true,path+'.interstitialEvery',{min:1,max:100});
+  const gap=makeNumInput(data.interstitialMinGapSec,true,path+'.interstitialMinGapSec',{min:0,max:3600});
+  const first=makeNumInput(data.firstInterstitialLevel,true,path+'.firstInterstitialLevel',{min:1,max:1000});
 
   const simText=h('div',{style:{fontSize:'13.5px',fontWeight:600}});
   const statusPill=h('span');
@@ -1447,9 +1466,9 @@ function buildLevelsEditor(data,def,path,onChange){
   const tierBadge={easy:'pill-green',medium:'pill-blue',hard:'pill-amber',very_hard:'pill-red'};
   const diffG={};
 
-  const makeRange=(pair,p)=>{
-    const minI=makeNumInput(pair[0],true,p+'.0',{min:1});
-    const maxI=makeNumInput(pair[1],true,p+'.1',{min:1});
+  const makeRange=(pair,p,mn,mx)=>{
+    const minI=makeNumInput(pair[0],true,p+'.0',{min:mn,max:mx});
+    const maxI=makeNumInput(pair[1],true,p+'.1',{min:mn,max:mx});
     return {
       el:h('div',{className:'row',style:{gap:'6px',flexWrap:'nowrap'}},minI.el,h('span',{className:'muted',textContent:'–'}),maxI.el),
       get:()=>{const a=minI.get(),b=maxI.get();if(a>b)throw Error(`${p}: Min (${a}) Max (${b}) se bada nahi ho sakta`);return [a,b]}
@@ -1459,11 +1478,11 @@ function buildLevelsEditor(data,def,path,onChange){
   const allTiers=Array.from(new Set([...tierOrder,...Object.keys(data.difficultyTable||{})]));
   const tierCards=allTiers.filter(t=>data.difficultyTable?.[t]).map(t=>{
     const spec=data.difficultyTable[t];
-    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`);
-    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`);
-    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`);
-    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`);
-    const free=makeNumInput(spec.freeTarget,false,`${path}.difficultyTable.${t}.freeTarget`,{min:0,step:.01});
+    const cols=makeRange(spec.cols,`${path}.difficultyTable.${t}.cols`,4,16);
+    const rows=makeRange(spec.rows,`${path}.difficultyTable.${t}.rows`,5,20);
+    const arrows=makeRange(spec.arrows,`${path}.difficultyTable.${t}.arrows`,3,70);
+    const len=makeRange(spec.len,`${path}.difficultyTable.${t}.len`,2,14);
+    const free=makeNumInput(spec.freeTarget,false,`${path}.difficultyTable.${t}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const pct=h('span',{className:'pill pill-teal',textContent:Math.round((spec.freeTarget||0)*100)+'% free'});
     free.el.addEventListener('input',()=>{pct.textContent=Math.round((Number(free.el.value)||0)*100)+'% free'});
     diffG[t]=()=>({cols:cols.get(),rows:rows.get(),arrows:arrows.get(),len:len.get(),freeTarget:free.get()});
@@ -1473,23 +1492,23 @@ function buildLevelsEditor(data,def,path,onChange){
         pct
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (Min – Max)'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (Min – Max)'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (Min – Max)'}),arrows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (Min – Max)'}),len.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–16)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–20)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–70)'}),arrows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–14)'}),len.el)
       ),
-      h('div',{className:'field',style:{marginTop:'10px'}},h('label',{className:'field-label',textContent:'Free Target Ratio (0.0 – 1.0)'}),free.el)
+      h('div',{className:'field',style:{marginTop:'10px'}},h('label',{className:'field-label',textContent:'Free Target Ratio (0.08 – 0.80)'}),free.el)
     );
   });
 
   const zenG={};
   const zenCards=Object.keys(data.zenSizes||{}).map(sz=>{
     const z=data.zenSizes[sz];
-    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:3});
-    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:3});
-    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:1});
-    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`);
-    const free=makeNumInput(z.freeTarget,false,`${path}.zenSizes.${sz}.freeTarget`,{min:0,step:.01});
+    const cols=makeNumInput(z.cols,true,`${path}.zenSizes.${sz}.cols`,{min:4,max:16});
+    const rows=makeNumInput(z.rows,true,`${path}.zenSizes.${sz}.rows`,{min:5,max:20});
+    const arrows=makeNumInput(z.arrows,true,`${path}.zenSizes.${sz}.arrows`,{min:3,max:70});
+    const len=makeRange(z.len,`${path}.zenSizes.${sz}.len`,2,14);
+    const free=makeNumInput(z.freeTarget,false,`${path}.zenSizes.${sz}.freeTarget`,{min:0.08,max:0.80,step:.01});
     const summary=h('span',{className:'pill pill-muted',textContent:`${z.cols}×${z.rows} • ${z.arrows} arrows`});
     const syncSum=()=>{summary.textContent=`${cols.el.value||0}×${rows.el.value||0} • ${arrows.el.value||0} arrows`};
     cols.el.addEventListener('input',syncSum);rows.el.addEventListener('input',syncSum);arrows.el.addEventListener('input',syncSum);
@@ -1500,25 +1519,23 @@ function buildLevelsEditor(data,def,path,onChange){
         summary
       ),
       h('div',{className:'grid cols-3',style:{gap:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols'}),cols.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows'}),rows.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows'}),arrows.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Cols (4–16)'}),cols.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Rows (5–20)'}),rows.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Arrows (3–70)'}),arrows.el)
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px',marginTop:'10px'}},
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (Min – Max)'}),len.el),
-        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Free Target'}),free.el)
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Length (2–14)'}),len.el),
+        h('div',{className:'field'},h('label',{className:'field-label',textContent:'Free Target (0.08–0.80)'}),free.el)
       )
     );
   });
 
-  // Shapes interactive chips + custom text support
-  let shapes=[...(data.shapes||[])];
+  // Shapes interactive chips (strictly limited to firestore.rules allowed shapes)
   const presetShapes=['heart','circle','diamond','star','leaf','tree','house','moon'];
+  let shapes=(data.shapes||[]).filter(s=>presetShapes.includes(s));
   const shapeWrap=h('div',{className:'shape-grid'});
-  const customShapeInput=h('input',{className:'input',placeholder:'Add custom shape (e.g. crown)',style:{maxWidth:'260px'}});
   const renderShapes=()=>{
-    const all=Array.from(new Set([...presetShapes,...shapes]));
-    shapeWrap.replaceChildren(...all.map(s=>{
+    shapeWrap.replaceChildren(...presetShapes.map(s=>{
       const on=shapes.includes(s);
       return h('button',{type:'button',className:'shape-chip'+(on?' active':''),onclick:()=>{
         if(on)shapes=shapes.filter(x=>x!==s);else shapes.push(s);
@@ -1534,7 +1551,7 @@ function buildLevelsEditor(data,def,path,onChange){
 
   const root=h('div',{className:'stack'},
     h('div',{className:'card'},
-      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Journey & Free Play Difficulty Curves'}),h('p',{className:'card-desc',textContent:'Grid dimensions, arrow density, length & initial free-arrow ratio.'}))),
+      h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:'Journey & Free Play Difficulty Curves'}),h('p',{className:'card-desc',textContent:'Grid dimensions, arrow density, length & free-arrow ratio (enforced by Firestore rules bounds).'}))),
       h('div',{className:'grid cols-2'},...tierCards)
     ),
     h('div',{className:'card'},
@@ -1543,16 +1560,8 @@ function buildLevelsEditor(data,def,path,onChange){
     ),
     h('div',{className:'card'},
       h('div',{className:'card-header'},
-        h('div',{},h('h3',{className:'card-title',textContent:'Milestone Board Shapes'}),h('p',{className:'card-desc',textContent:'Click shapes to include or exclude them from shaped boards.'})),
-        h('div',{className:'row'},
-          customShapeInput,
-          h('button',{type:'button',className:'btn btn-sm',textContent:'Add Shape',onclick:()=>{
-            const val=customShapeInput.value.trim().toLowerCase();
-            if(!val)return;
-            if(!shapes.includes(val))shapes.push(val);
-            customShapeInput.value='';renderShapes();onChange();
-          }})
-        )
+        h('div',{},h('h3',{className:'card-title',textContent:'Milestone Board Shapes'}),h('p',{className:'card-desc',textContent:'Select active puzzle shapes (Firestore rules allow only these 8 built-in shapes).'})),
+        h('span',{className:'pill pill-teal',textContent:`${shapes.length}/8 active`})
       ),
       shapeWrap
     ),
@@ -1577,9 +1586,9 @@ function buildLevelsEditor(data,def,path,onChange){
 
 function buildAnnouncementEditor(data,def,path,onChange){
   const activeSw=makeSwitch(data.active,'Publish Announcement','Show this announcement banner/popup to players within the scheduled window.');
-  const idInput=h('input',{className:'input mono',value:data.id??'',placeholder:'e.g. notice-2026-12-14'});
-  const titleInput=h('input',{className:'input',value:data.title??'',placeholder:'e.g. New Calm Themes Out Now!'});
-  const msgInput=h('textarea',{className:'textarea',value:data.message??'',placeholder:'Write a calm, clear message for players...'});
+  const idInput=h('input',{className:'input mono',maxLength:128,value:data.id??'',placeholder:'e.g. notice-2026-12-14'});
+  const titleInput=h('input',{className:'input',maxLength:120,value:data.title??'',placeholder:'e.g. New Calm Themes Out Now!'});
+  const msgInput=h('textarea',{className:'textarea',maxLength:600,value:data.message??'',placeholder:'Write a calm, clear message for players (max 600 chars)...'});
   const startInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.startAt)});
   const endInput=h('input',{className:'input',type:'datetime-local',value:toLocalInput(data.endAt)});
 
@@ -1675,10 +1684,10 @@ function buildAnnouncementEditor(data,def,path,onChange){
 
 function buildDailyDocEditor(data,def,path,onChange,dateStr){
   const enabledSw=makeSwitch(data.enabled,'Enable Daily Puzzle','When enabled, players playing on this date use these overrides.');
-  const seedInput=h('input',{className:'input mono',value:data.seed??`daily-${dateStr}`});
+  const seedInput=h('input',{className:'input mono',maxLength:128,value:data.seed??`daily-${dateStr}`});
   const tierSel=h('select',{className:'select'},...['easy','medium','hard','very_hard'].map(t=>new Option(t.replace('_',' ').toUpperCase(),t)));
   tierSel.value=data.tier||'medium';
-  const rewardN=makeNumInput(data.rewardCoins,true,path+'.rewardCoins');
+  const rewardN=makeNumInput(data.rewardCoins,true,path+'.rewardCoins',{min:0,max:10000});
   const extra=buildExtraFieldsBlock(data,['seed','tier','rewardCoins','enabled'],path,def);
 
   const randSeed=h('button',{type:'button',className:'btn btn-sm',textContent:'Randomize',onclick:()=>{
@@ -1779,11 +1788,11 @@ async function editor(path,def,box,opts={}){
       ))),
       keys.length>30?h('div',{className:'field-hint',textContent:`+${keys.length-30} more fields...`}):null
     );
-    const ok=await confirmAction({title:'Confirm Save Changes',message:diffBody,confirmText:'Save to Firestore'});
+    const {ok,details}=await confirmAction({title:'Confirm Save Changes',message:diffBody,confirmText:'Save to Firestore',withReason:true});
     if(!ok)return;
     const text=side=>keys.map(k=>k+': '+side[k]).join('\n').slice(0,500);
     await F.setDoc(ref(path),next);
-    await log('update '+path,{oldValue:text(a),newValue:text(b)});
+    await log('update '+path,{oldValue:text(a),newValue:text(b),...(details?{details}:{})});
     toast(`${path} saved successfully`,'ok');
     setDirtyBar(0);
     await editor(path,def,box,opts);
@@ -1791,15 +1800,16 @@ async function editor(path,def,box,opts={}){
   });
 
   const doDelete=run(async()=>{
-    const ok=await confirmAction({
+    const {ok,details}=await confirmAction({
       title:'Reset to App Defaults?',
       message:`Delete "${path}" from Firestore? The game will revert to its built-in defaults for this config.`,
       confirmText:'Delete Document',
-      confirmClass:'btn-danger'
+      confirmClass:'btn-danger',
+      withReason:true
     });
     if(!ok)return;
     await F.deleteDoc(ref(path));
-    await log('delete '+path);
+    await log('delete '+path,details?{details}:{});
     toast(`${path} deleted (using app defaults)`,'warn');
     setDirtyBar(0);
     await editor(path,def,box,opts);
@@ -1873,20 +1883,65 @@ async function playerCard(uid,onMutate){
     const banBtn=h('button',{
       type:'button',className:'btn btn-sm '+(p.banned?'btn-primary':'btn-danger'),
       onclick:run(async()=>{
-        const ok=await confirmAction({
+        const {ok,details}=await confirmAction({
           title:p.banned?'Unban Player?':'Ban Player?',
           message:`Are you sure you want to ${p.banned?'unban':'ban'} player "${uid}"?`,
           confirmText:p.banned?'Unban Player':'Ban Player',
-          confirmClass:p.banned?'btn-primary':'btn-danger'
+          confirmClass:p.banned?'btn-primary':'btn-danger',
+          withReason:true
         });
         if(!ok)return;
         await F.updateDoc(ref('players/'+uid),{banned:!p.banned});
-        await log(p.banned?'unban_player':'ban_player',{targetUid:uid});
+        await log(p.banned?'unban_player':'ban_player',{targetUid:uid,...(details?{details}:{})});
         toast(p.banned?'Player unbanned':'Player banned','ok');
         await draw();
         onMutate?.({banned:!p.banned});
       })
     },svg(ICONS.shield,14),h('span',{textContent:p.banned?'Unban Player':'Ban Player'}));
+
+    const delPlayerBtn=h('button',{
+      type:'button',className:'btn btn-sm btn-danger',title:'Delete player record',
+      onclick:run(async()=>{
+        const {ok,details}=await confirmAction({
+          title:'Delete Player Document?',
+          message:`Permanently delete players/${uid} (and its ${gifts.length} gift docs) from Firestore?`,
+          confirmText:'Delete Player',
+          confirmClass:'btn-danger',
+          withReason:true
+        });
+        if(!ok)return;
+        for(const g of gifts){await F.deleteDoc(ref(`players/${uid}/gifts/${g.id}`))}
+        await F.deleteDoc(ref('players/'+uid));
+        await log('delete_player',{targetUid:uid,oldValue:`level:${p.level}, coins:${p.coins}`,...(details?{details}:{})});
+        toast('Player deleted from Firestore','warn');
+        onMutate?.(null,true);
+        card.replaceChildren(h('div',{style:{textAlign:'center',padding:'24px'}},h('b',{textContent:'Player deleted'}),h('div',{className:'mono muted',style:{marginTop:'6px'},textContent:uid})));
+      })
+    },svg(ICONS.trash,14));
+
+    const editLevelInput=h('input',{className:'input num',type:'number',min:1,max:100000,value:p.level??1});
+    const editCoinsInput=h('input',{className:'input num',type:'number',min:0,max:100000000,value:p.coins??0});
+    const saveProfileBtn=h('button',{
+      type:'button',className:'btn btn-sm btn-primary',
+      onclick:run(async()=>{
+        const newLvl=Number(editLevelInput.value), newCoins=Number(editCoinsInput.value);
+        if(!Number.isInteger(newLvl)||newLvl<1||newLvl>100000)return toast('Level 1 se 100000 tak integer hona chahiye','err');
+        if(!Number.isInteger(newCoins)||newCoins<0||newCoins>100000000)return toast('Coins 0 se 100000000 tak integer hona chahiye','err');
+        if(newLvl===p.level&&newCoins===p.coins)return toast('Kuch badla nahi');
+        const {ok,details}=await confirmAction({
+          title:'Update Server Player Record?',
+          message:`Update players/${uid} from (Level ${p.level}, Coins ${p.coins}) to (Level ${newLvl}, Coins ${newCoins})?`,
+          confirmText:'Update Record',
+          withReason:true
+        });
+        if(!ok)return;
+        await F.updateDoc(ref('players/'+uid),{level:newLvl,coins:newCoins});
+        await log('update_player',{targetUid:uid,oldValue:`level:${p.level}, coins:${p.coins}`,newValue:`level:${newLvl}, coins:${newCoins}`,...(details?{details}:{})});
+        toast('Player server profile updated','ok');
+        await draw();
+        onMutate?.({level:newLvl,coins:newCoins});
+      })
+    },svg(ICONS.check,14),h('span',{textContent:'Update Profile'}));
 
     const sendGiftBtn=h('button',{
       type:'button',className:'btn btn-primary',
@@ -1894,14 +1949,15 @@ async function playerCard(uid,onMutate){
         const n=Number(coinsInput.value);
         if(!Number.isInteger(n)||n<1||n>100000)return toast('Coins 1 se 100000 tak integer hona chahiye','err');
         const message=msgInput.value||'Gift';
-        const ok=await confirmAction({
+        const {ok,details}=await confirmAction({
           title:'Confirm Gift Dispatch',
           message:`Send ${n} coins to "${uid}" with message "${message}"?`,
-          confirmText:`Send ${n} Coins`
+          confirmText:`Send ${n} Coins`,
+          withReason:true
         });
         if(!ok)return;
         await F.addDoc(col('players',uid,'gifts'),{coins:n,message,claimed:false});
-        await log('send_gift',{targetUid:uid,newValue:String(n)});
+        await log('send_gift',{targetUid:uid,newValue:String(n),...(details?{details}:{})});
         toast(`${n} coins gift bhej diya!`,'ok');
         await draw();
       })
@@ -1919,7 +1975,7 @@ async function playerCard(uid,onMutate){
           ),
           h('div',{className:'mono',style:{fontWeight:700,wordBreak:'break-all'},textContent:uid})
         ),
-        h('div',{className:'row',style:{gap:'6px'}},copyBtn,banBtn)
+        h('div',{className:'row',style:{gap:'6px'}},copyBtn,banBtn,delPlayerBtn)
       ),
       h('div',{className:'grid cols-2',style:{gap:'10px',marginBottom:'16px'}},
         h('div',{className:'card',style:{padding:'12px',background:'var(--surface-alt)'}},h('div',{className:'field-hint',textContent:'Journey Level'}),h('b',{className:'num',style:{fontSize:'20px'},textContent:String(p.level??'-')})),
@@ -1931,6 +1987,17 @@ async function playerCard(uid,onMutate){
         h('div',{className:'field-hint',style:{marginBottom:'8px'},textContent:'Other Profile Fields'}),
         h('div',{className:'grid cols-2',style:{gap:'6px'}},...extraPairs.map(([k,v])=>h('div',{style:{fontSize:'12px'}},h('span',{className:'muted',textContent:k+': '}),h('b',{className:'mono',textContent:v?.toDate?when(v):JSON.stringify(v)}))))
       ):null,
+      h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'14px',marginBottom:'16px'}},
+        h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:'8px'}},
+          h('h4',{style:{margin:0,fontSize:'14px',fontWeight:800},textContent:'Edit Server Record'}),
+          saveProfileBtn
+        ),
+        h('div',{className:'field-hint',style:{marginBottom:'10px'},textContent:'Note: App local save ko overwrite nahi karta; player ko spendable coins dene ke liye neeche Send Coin Gift use karein.'}),
+        h('div',{className:'grid cols-2',style:{gap:'10px'}},
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Level (1..100000)'}),editLevelInput),
+          h('div',{className:'field'},h('label',{className:'field-label',textContent:'Coins (0..100M)'}),editCoinsInput)
+        )
+      ),
       h('div',{style:{borderTop:'1px solid var(--line)',paddingTop:'16px',marginBottom:'16px'}},
         h('h4',{style:{margin:'0 0 10px',fontSize:'14px',fontWeight:800},textContent:'Send Coin Gift'}),
         h('div',{className:'stack',style:{gap:'10px'}},
@@ -1947,7 +2014,17 @@ async function playerCard(uid,onMutate){
         gifts.length
           ?h('div',{className:'stack',style:{gap:'8px'}},...gifts.map(g=>h('div',{className:'row',style:{justifyContent:'space-between',padding:'9px 12px',borderRadius:'10px',background:'var(--surface-alt)',border:'1px solid var(--line)'}},
               h('div',{},h('b',{className:'num',textContent:`+${g.coins} coins`}),h('div',{className:'field-hint',textContent:g.message||'Gift'})),
-              h('span',{className:'pill '+(g.claimed?'pill-green':'pill-amber'),textContent:g.claimed?'Claimed':'Pending'})
+              h('div',{className:'row',style:{gap:'6px'}},
+                h('span',{className:'pill '+(g.claimed?'pill-green':'pill-amber'),textContent:g.claimed?'Claimed':'Pending'}),
+                h('button',{type:'button',className:'btn btn-sm btn-icon btn-danger',title:'Delete gift',onclick:run(async()=>{
+                  const {ok,details}=await confirmAction({title:'Delete Gift?',message:`Delete +${g.coins} coins gift ("${g.message||'Gift'}") from ${uid}?`,confirmText:'Delete Gift',confirmClass:'btn-danger',withReason:true});
+                  if(!ok)return;
+                  await F.deleteDoc(ref(`players/${uid}/gifts/${g.id}`));
+                  await log('delete_gift',{targetUid:uid,oldValue:String(g.coins),...(details?{details}:{})});
+                  toast('Gift deleted','warn');
+                  await draw();
+                })},svg(ICONS.trash,13))
+              )
             )))
           :h('div',{className:'field-hint',textContent:'No gifts sent to this player yet.'})
       )
@@ -2134,8 +2211,9 @@ const pages={
 
     const openUid=run(async uid=>{
       if(!uid)return;
-      inspectorWrap.replaceChildren(await playerCard(uid,(patch)=>{
-        if(patch){const item=loaded.find(x=>x.id===uid);if(item)Object.assign(item,patch)}
+      inspectorWrap.replaceChildren(await playerCard(uid,(patch,deleted)=>{
+        if(deleted)loaded=loaded.filter(x=>x.id!==uid);
+        else if(patch){const item=loaded.find(x=>x.id===uid);if(item)Object.assign(item,patch)}
         renderTable();
       }));
       if(innerWidth<=1024)inspectorWrap.scrollIntoView({behavior:'smooth',block:'start'});
@@ -2281,11 +2359,120 @@ const pages={
     await loadDate(selected);
   },
 
+  async customLevels(box){
+    const s=await F.getDocs(col('levels'));
+    const docs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+    let activeId=docs[0]?.id||'';
+    const listWrap=h('div',{className:'stack',style:{gap:'8px'}});
+    const editorWrap=h('div',{className:'card'});
+    const newIdInput=h('input',{className:'input mono',placeholder:'New level ID (e.g. 14 or bonus_1)',maxLength:128});
+
+    const loadForm=(docId)=>{
+      activeId=docId;
+      renderList();
+      const existing=docs.find(d=>d.id===docId);
+      const idEl=h('input',{className:'input mono',value:docId,disabled:!!existing,placeholder:'1..128 chars (letters, digits, _ or -)',maxLength:128});
+      const diffEl=h('input',{className:'input',value:existing?.difficulty??'medium',maxLength:32,placeholder:'easy / medium / hard / very_hard'});
+      const enabledSw=makeSwitch(existing?.enabled??true,'Enabled','Set true to mark this custom level active.');
+      const dataEl=h('textarea',{className:'textarea mono',style:{minHeight:'200px'},value:JSON.stringify(existing?.data??{cols:7,rows:9,note:'Custom level'},null,2)});
+
+      const formatBtn=h('button',{type:'button',className:'btn btn-sm',textContent:'Format JSON',onclick:()=>{
+        try{dataEl.value=JSON.stringify(JSON.parse(dataEl.value),null,2);toast('JSON formatted','ok')}
+        catch(e){toast('Invalid JSON: '+e.message,'err')}
+      }});
+
+      const saveBtn=h('button',{type:'button',className:'btn btn-primary',onclick:run(async()=>{
+        const targetId=idEl.value.trim();
+        if(!/^[a-zA-Z0-9_\-]{1,128}$/.test(targetId))return toast('Level ID sirf letters, digits, _ aur - (1..128 chars) ho sakta hai','err');
+        const difficulty=diffEl.value.trim();
+        if(!difficulty||difficulty.length>32)return toast('Difficulty 1..32 chars honi chahiye','err');
+        let parsed;
+        try{parsed=JSON.parse(dataEl.value)}catch(e){return toast('Data JSON valid nahi hai: '+e.message,'err')}
+        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return toast('Data JSON ek object map ({ ... }) hona chahiye','err');
+        const payload={difficulty,enabled:enabledSw.get(),data:parsed};
+        const {ok,details}=await confirmAction({
+          title:`Save levels/${targetId}?`,
+          message:`Save custom level "${targetId}" (difficulty: ${difficulty}, enabled: ${payload.enabled})?`,
+          confirmText:'Save Level',
+          withReason:true
+        });
+        if(!ok)return;
+        await F.setDoc(ref('levels/'+targetId),payload);
+        await log('update levels/'+targetId,{newValue:`difficulty:${difficulty}, enabled:${payload.enabled}`,...(details?{details}:{})});
+        toast(`levels/${targetId} saved`,'ok');
+        await pages.customLevels(box);
+      })},svg(ICONS.check,15),h('span',{textContent:'Save Level'}));
+
+      const delBtn=existing?h('button',{type:'button',className:'btn btn-danger',onclick:run(async()=>{
+        const {ok,details}=await confirmAction({
+          title:`Delete levels/${docId}?`,
+          message:`Permanently delete custom level "${docId}"?`,
+          confirmText:'Delete Level',
+          confirmClass:'btn-danger',
+          withReason:true
+        });
+        if(!ok)return;
+        await F.deleteDoc(ref('levels/'+docId));
+        await log('delete levels/'+docId,details?{details}:{});
+        toast(`levels/${docId} deleted`,'warn');
+        await pages.customLevels(box);
+      })},svg(ICONS.trash,14),h('span',{textContent:'Delete'})):null;
+
+      editorWrap.replaceChildren(
+        h('div',{className:'card-header'},
+          h('div',{},h('h3',{className:'card-title',textContent:existing?`Edit levels/${docId}`:'Create New Custom Level'}),h('p',{className:'card-desc',textContent:'Validated against firestore.rules isValidLevel().'})),
+          existing?h('span',{className:'pill '+(existing.enabled?'pill-green':'pill-muted'),textContent:existing.enabled?'Enabled':'Disabled'}):h('span',{className:'pill pill-amber',textContent:'New Draft'})
+        ),
+        h('div',{className:'stack',style:{gap:'12px'}},
+          h('div',{className:'grid cols-2',style:{gap:'10px'}},
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Level ID'}),idEl),
+            h('div',{className:'field'},h('label',{className:'field-label',textContent:'Difficulty (1..32 chars)'}),diffEl)
+          ),
+          enabledSw.el,
+          h('div',{className:'field'},h('label',{className:'field-label'},'Level Data JSON (map)',formatBtn),dataEl),
+          h('div',{className:'row',style:{justifyContent:'flex-end'}},delBtn,saveBtn)
+        )
+      );
+    };
+
+    const renderList=()=>{
+      if(!docs.length){
+        listWrap.replaceChildren(h('div',{className:'field-hint',textContent:'Abhi levels collection mein koi document nahi hai.'}));
+        return;
+      }
+      listWrap.replaceChildren(...docs.map(d=>
+        h('button',{type:'button',className:'switch-row',style:{width:'100%',borderColor:d.id===activeId?'var(--teal)':'var(--line)',background:d.id===activeId?'var(--teal-soft)':'var(--surface-alt)'},onclick:()=>loadForm(d.id)},
+          h('div',{},h('b',{className:'mono',textContent:d.id}),h('div',{className:'field-hint',textContent:d.difficulty||'-'})),
+          h('span',{className:'pill '+(d.enabled?'pill-green':'pill-muted'),textContent:d.enabled?'Enabled':'Off'})
+        )
+      ));
+    };
+
+    box.replaceChildren(
+      h('div',{className:'banner banner-teal',style:{marginBottom:'16px'}},
+        h('div',{},h('b',{textContent:'Reserved Collection Notice'}),h('div',{className:'field-hint',textContent:'firestore.rules already allows /levels/{id}, but the current Android app does not fetch custom level overrides yet.'}))
+      ),
+      h('div',{className:'split-players'},
+        h('div',{className:'card'},
+          h('div',{className:'card-header'},h('div',{},h('h3',{className:'card-title',textContent:`Saved Levels (${docs.length})`}))),
+          h('form',{className:'row',style:{marginBottom:'12px'},onsubmit:e=>{e.preventDefault();const id=newIdInput.value.trim();if(id)loadForm(id)}},
+            h('div',{style:{flex:1}},newIdInput),
+            h('button',{type:'submit',className:'btn btn-sm btn-primary',textContent:'New / Open'})
+          ),
+          listWrap
+        ),
+        editorWrap
+      )
+    );
+    renderList();
+    loadForm(activeId||'14');
+  },
+
   async logs(box){
     const s=await F.getDocs(F.query(col('adminLogs'),F.orderBy('time','desc'),F.limit(100)));
     const raw=s.docs.map(d=>({id:d.id,...d.data()}));
     let cat='all',q='';
-    const search=h('input',{className:'input',placeholder:'Filter by action, UID, or diff...',style:{maxWidth:'300px'}});
+    const search=h('input',{className:'input',placeholder:'Filter by action, UID, diff, or details...',style:{maxWidth:'320px'}});
     const listWrap=h('div',{className:'stack',style:{gap:'10px'}});
 
     const catBtns=[['all','All'],['update','Updates'],['delete','Deletes'],['ban','Bans'],['gift','Gifts']].map(([id,txt])=>{
@@ -2307,7 +2494,7 @@ const pages={
       const ql=q.toLowerCase();
       const filtered=raw.filter(l=>{
         if(cat!=='all'&&!l.action.includes(cat))return false;
-        if(ql&&!(`${l.action} ${l.targetUid||''} ${l.oldValue||''} ${l.newValue||''}`.toLowerCase().includes(ql)))return false;
+        if(ql&&!(`${l.action} ${l.targetUid||''} ${l.oldValue||''} ${l.newValue||''} ${l.details||''}`.toLowerCase().includes(ql)))return false;
         return true;
       });
       if(!filtered.length){
@@ -2316,13 +2503,14 @@ const pages={
       }
       listWrap.replaceChildren(...filtered.map(l=>
         h('div',{className:'card',style:{padding:'14px 18px'}},
-          h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:(l.oldValue||l.newValue||l.targetUid)?'10px':'0'}},
+          h('div',{className:'row',style:{justifyContent:'space-between',marginBottom:(l.oldValue||l.newValue||l.targetUid||l.details)?'10px':'0'}},
             h('div',{className:'row'},
               h('span',{className:'pill '+badgeFor(l.action)+' mono',textContent:l.action}),
               l.targetUid?h('button',{type:'button',className:'btn btn-sm mono',textContent:'UID: '+l.targetUid,onclick:()=>open('players',{uid:l.targetUid})}):null
             ),
             h('span',{className:'field-hint num',textContent:when(l.time)})
           ),
+          l.details?h('div',{className:'field-hint',style:{marginBottom:(l.oldValue||l.newValue)?'8px':'0',color:'var(--ink)'},textContent:'Note: '+l.details}):null,
           (l.oldValue||l.newValue)?h('div',{className:'grid cols-2',style:{gap:'10px'}},
             l.oldValue?h('div',{className:'diff-row'},h('span',{className:'field-hint',textContent:'Before'}),h('pre',{className:'mono',style:{margin:0,whiteSpace:'pre-wrap',wordBreak:'break-word'},textContent:l.oldValue})):null,
             l.newValue?h('div',{className:'diff-row'},h('span',{className:'field-hint',textContent:'After'}),h('pre',{className:'mono',style:{margin:0,whiteSpace:'pre-wrap',wordBreak:'break-word'},textContent:l.newValue})):null
@@ -2343,20 +2531,22 @@ const pages={
   },
 
   async backup(box){
-    const preview=h('pre',{className:'mono',style:{margin:0,maxHeight:'420px',overflow:'auto',padding:'14px',borderRadius:'12px',background:'var(--surface-alt)',border:'1px solid var(--line)'},textContent:'Click "Load Live Snapshot" to preview config & daily documents...'});
+    const preview=h('pre',{className:'mono',style:{margin:0,maxHeight:'420px',overflow:'auto',padding:'14px',borderRadius:'12px',background:'var(--surface-alt)',border:'1px solid var(--line)'},textContent:'Click "Load Preview" to inspect config, daily & levels documents...'});
     const stats=h('div',{className:'row',style:{gap:'8px'}});
     let lastJson='';
 
     const fetchSnapshot=run(async()=>{
       const out={};
-      let cfgCount=0,dailyCount=0;
-      const [cSnap,dSnap]=await Promise.all([F.getDocs(col('config')),F.getDocs(col('daily'))]);
+      let cfgCount=0,dailyCount=0,lvlCount=0;
+      const [cSnap,dSnap,lSnap]=await Promise.all([F.getDocs(col('config')),F.getDocs(col('daily')),F.getDocs(col('levels'))]);
       cSnap.forEach(d=>{out['config/'+d.id]=d.data();cfgCount++});
       dSnap.forEach(d=>{out['daily/'+d.id]=d.data();dailyCount++});
+      lSnap.forEach(d=>{out['levels/'+d.id]=d.data();lvlCount++});
       lastJson=JSON.stringify(out,null,2);
       stats.replaceChildren(
         h('span',{className:'pill pill-teal',textContent:`${cfgCount} config docs`}),
         h('span',{className:'pill pill-blue',textContent:`${dailyCount} daily docs`}),
+        h('span',{className:'pill pill-amber',textContent:`${lvlCount} level docs`}),
         h('span',{className:'pill pill-muted num',textContent:`${(lastJson.length/1024).toFixed(1)} KB`})
       );
       preview.textContent=lastJson;
@@ -2375,7 +2565,7 @@ const pages={
     box.replaceChildren(
       h('div',{className:'card'},
         h('div',{className:'card-header'},
-          h('div',{},h('h3',{className:'card-title',textContent:'Firestore Config & Daily Backup'}),h('p',{className:'card-desc',textContent:'Exports all documents in "config" and "daily" collections as formatted JSON.'})),
+          h('div',{},h('h3',{className:'card-title',textContent:'Firestore Config, Daily & Levels Backup'}),h('p',{className:'card-desc',textContent:'Exports all documents in "config", "daily" and "levels" collections as formatted JSON.'})),
           h('div',{className:'row'},
             h('button',{type:'button',className:'btn',textContent:'Load Preview',onclick:fetchSnapshot}),
             h('button',{type:'button',className:'btn',onclick:run(async()=>{const txt=lastJson||await fetchSnapshot();await navigator.clipboard?.writeText(txt);toast('JSON copied to clipboard','ok')})},svg(ICONS.copy,14),h('span',{textContent:'Copy JSON'})),
